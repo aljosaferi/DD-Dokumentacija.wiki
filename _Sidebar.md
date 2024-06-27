@@ -14,11 +14,11 @@
 
 **Principi programskih jezikov**
 
-* [Navodila za namestitev]()
+* [Navodila za namestitev](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Principi-programskih-jezikov-%E2%80%90-Navodila-za-namestitev-in-prijavo-v-sistem)
 
-* [Primeri uporabe]()
+* [Primeri uporabe](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Principi-programskih-jezikov-%E2%80%90-Primeri-uporabe)
 
-* [Dokumentacija]()
+* [Dokumentacija](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Principi-programskih-jezikov-%E2%80%90--Dokumentacija)
 
 **Prevajanje programskih jezikov**
 
