@@ -22,10 +22,10 @@
 
 **Prevajanje programskih jezikov**
 
-* [Dokumentacija]()
+* [Dokumentacija](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Prevajanje-programskih-jezikov-%E2%80%90-Dokumentacija)
 
 **Sistemska administracija**
 
-* [Navodila za prijavo v sistem]()
+* [Navodila za prijavo v sistem](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Sistemska-administracija-%E2%80%90-Navodila-za-prijavo-v-sistem)
 
-* [Dokumentacija]()
+* [Dokumentacija](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Sistemska-administracija-%E2%80%90-Dokumentacija)
