@@ -4,7 +4,7 @@
 
 1.	V navigacijski vrstici pritisnemo Restavracije, kjer se nam prikaže seznam vseh restavracij
 
-## Kot uporabnik, si želim videti restavracije prikazane na zemljevidu
+## Kot uporabnik, si želim videti restavracije prikazane na zemljevidu.
 
 1.	V navigacijski vrstici pritisnemo Zemljevid, kjer se nam odpre pogled z zemljevidom. Po zemljevidu se premikamo z miško 
 
