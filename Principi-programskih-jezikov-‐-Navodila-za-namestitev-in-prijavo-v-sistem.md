@@ -1,3 +1,5 @@
+## Navodila za namestitev vmesnika
+
 1. Kloniramo repozitorij in ga odpremo v okolju jetpack compose. 
 
 2. Pomaknemo se v DD_PPJ_NALOGA02 kjer se nahaja Main.kt, preko katerega bomo zaganjali naš vmesnik. 
