@@ -6,17 +6,11 @@ Projekt je bil generiran s pomočjo ogrodja [**express**](https://expressjs.com/
 1. Da lahko uporabimo express generator, ga naložimo z ukazom `npm install express-generator -g` v konzoli
 2. Projekt generiramo z ukazom `express --view=hbs backend`, kjer za poglede uporabimo **handlebars**, 'backend' pa predstavlja ime projekta
 
-<table style="border: none;">
-  <tr style="border: none;">
-    <td style="border: none;">
-      <img src="https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/45450fea-54a9-4770-b60b-b3a83ca529d3" alt="image description" style="width: 100%; max-width: 200px; border: none;">
-    </td>
-    <td style="vertical-align: top; border: none;">
-      <p>Tako smo dobili direktorij <strong>backend</strong>, ki med drugim vsebuje datoteko <strong>app.js</strong>.</p>
-      <p>Ta datoteka predstavlja vstopno točko aplikacije, kjer definiramo <strong>vmesno programsko opremo</strong> (middleware) in <strong>poti</strong> (routes).</p>
-    </td>
-  </tr>
-</table>
+Tako smo dobili direktorij **backend**, ki med drugim vsebuje datoteko **app.js**.
+
+![Direktorij backend](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/45450fea-54a9-4770-b60b-b3a83ca529d3)
+
+Ta datoteka predstavlja vstopno točko aplikacije, kjer definiramo **vmesno programsko opremo** (middleware) in **poti** (routes).
 
 Direktorij prav tako vsebuje datoteko **package.json**, ki predstavlja konfiguracijsko datoteko generiranega projekta.
 ```json
