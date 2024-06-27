@@ -1,8 +1,6 @@
-# Spletno programiranje - Dokumentacija izvedenih lastnosti
+# Spletna storitev
 
-## Spletna storitev
-
-### Generiranje express okolja [[DD-35]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-35)
+## Generiranje express okolja [[DD-35]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-35)
 Projekt je bil generiran s pomočjo ogrodja [**express**](https://expressjs.com/), ki deluje nad Node.js.
 
 1. Da lahko uporabimo express generator, ga naložimo z ukazom `npm install express-generator -g` v konzoli
