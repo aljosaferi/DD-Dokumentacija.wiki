@@ -14,7 +14,7 @@ Iz [repozitorija](https://github.com/aljosaferi/DD-Spletno_Programiranje/tree/de
 
 2. V prvem terminalnem oknu se z ukazom `cd backend` pomaknemo v zaledni del
 
-3. V zalednem delu delu najprej poženemo ukaz `npm install`, kar bo namestilo vse potrebne pakete
+3. V zalednem delu najprej poženemo ukaz `npm install`, kar bo namestilo vse potrebne pakete
 
 4. Ko se paketi namestijo, lahko zaženemo naš zaledni del. To storimo z ukazom `npm start`
 
