@@ -22,16 +22,10 @@
 
 **Prevajanje programskih jezikov**
 
-* [Navodila za namestitev]()
-
-* [Primeri uporabe]()
-
 * [Dokumentacija]()
 
 **Sistemska administracija**
 
-* [Navodila za namestitev]()
-
-* [Primeri uporabe]()
+* [Navodila za prijavo v sistem]()
 
 * [Dokumentacija]()
