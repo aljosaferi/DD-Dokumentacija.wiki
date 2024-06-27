@@ -1,1 +1,53 @@
-asdasf
+# Primeri uporabe spletne aplikacije
+
+## Kot uporabnik, si želim videti seznam restavracij.
+
+1.	V navigacijski vrstici pritisnemo Restavracije, kjer se nam prikaže seznam vseh restavracij
+
+## Kot uporabnik, si želim videti restavracije prikazane na zemljevidu
+
+1.	V navigacijski vrstici pritisnemo Zemljevid, kjer se nam odpre pogled z zemljevidom. Po zemljevidu se premikamo z miško 
+
+## Kot uporabnik, si želim podrobneje videti kaj restavracija ponuja.
+
+Načina, kako do tega dostopamo sta 2. Prvi, je preko seznama restavracij.
+
+1.	Kliknemo na Restavracije na vrhu spletne strani. 
+
+2.	Sedaj lahko kliknemo na posamezno restavracijo, kar bo odprlo podrobnejši pogled
+
+Drugi način je preko zemljevida
+
+1.	Pomaknemo se na zemljevid, z miško se pomaknemo nad enega izmed markerjev
+
+2.	Odpre se pogled s sliko restavracije, s klikom, se na desni strani zaslona prikaže pogled z restavracijo
+
+3.	Tam lahko vidimo gumb več, s klikom nanj pridemo do restavracije same
+
+## Kot uporabnik, si želim sortirate restavracije po različnih kategorijah.
+
+Restavracije lahko sortiramo tako v navadnem pogledu, kot v pogledu na zemljevidu.
+
+1.	Premaknemo se na pogled z restavracijami
+
+2.	Na desni strani lahko vidimo seznam pok aterem lahko sortiramo s klikom na gumb
+
+3.	Restavracije lahko tudi iščemo, če na vrhu vpišemo ime v iskalno vrstico
+
+Na zemljevidu je podobno
+
+1.	Na levi strani ekrana je puščica, s klikom nanjo se prikaže pogled za sortiranje
+
+2.	Sortiramo enako kot pri restavracijah, s klikom na gumb
+
+3.	Če želimo poiskati specifično restavracijo, vnesemo njeno ime v iskalno vrstico
+
+4.	Iščemo lahko tudi restavracije v bližini:
+
+    -	Na pogledu za zemljevid pritisnemo na ikono za marker, ter jo postavimo nekje na zemljevid
+
+    -	Na levi strani vklopimo pogled za soritranje, s klikom na puščico
+
+    -	Vnesemoradij, okoli katerega bomo iskali in kliknemo poišči 
+
+## še nekaj
