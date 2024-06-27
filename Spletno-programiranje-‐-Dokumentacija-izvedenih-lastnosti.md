@@ -51,3 +51,9 @@ var port = normalizePort(process.env.PORT || '3000');
 app.set('port', port);
 ```
 
+---
+
+## Dodajanje mongoose v backend [[DD-102]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-102)
+
+
+
