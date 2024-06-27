@@ -1,6 +1,6 @@
 # Primeri uporabe
 
-## Kot administrator si želim strgati podatke in jih shraniti v bazo
+## Kot administrator si želim strgati podatke in jih shraniti v bazo.
 
 Ko zaženemo vmesnik se znajdemu na zaslonu, ki nam prikazuje vse trenutne restavracije v bazi. Sledijo naslednji koraki:
 
@@ -12,7 +12,7 @@ Ko zaženemo vmesnik se znajdemu na zaslonu, ki nam prikazuje vse trenutne resta
 
 4. Ko se kljukica obarva, je restavracija dodana
 
-## Kot administrator si želim izbrisati restavracijo
+## Kot administrator si želim izbrisati restavracijo.
 
 Brisanje je zelo preprosto. 
 
@@ -46,7 +46,7 @@ Brisanje je zelo preprosto.
 
 3.	Ko smo s podatki zadovoljni, pritisnemo gumb ”Create”
 
-## Kot administrator želim potrditi uporabnika kot lastnika restavracije
+## Kot administrator želim potrditi uporabnika kot lastnika restavracije.
 
 1.	Pomaknemo se v pogled ”Users”
 
