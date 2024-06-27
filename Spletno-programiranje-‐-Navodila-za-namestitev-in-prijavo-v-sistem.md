@@ -10,9 +10,9 @@ Za zagon aplikacije priporočamo uporabo [Visual Studio Code](https://code.visua
 
 Iz [repozitorija](https://github.com/aljosaferi/DD-Spletno_Programiranje/tree/develop-frontend) prenesemo projekt, bodisi kot ZIP, ali pa s kloniranjem repozitorija. Projekt odpremo v Visual Studio Code, preko katerega bomo zaganjali našo aplikacijo. Sledijo naslednji koraki:
 
-1. Odpremo 2 terminalni okni, to lahko v VS storimo, če v zgornji vrstici pritisnemo terminal > new terminal. Terminala bomo uporabljali za zagon zalednega in čelnega dela aplikacije
+1. Odpremo 2 terminalni okni, to lahko v VS storimo, če v zgornji vrstici pritisnemo terminal > new terminal. Alternativno lahko odpremo 2 terminalna okna, če po pritisku na Windows tipko vpišemo `cmd` in se pomaknemo v direktorij z rešitvijo. Terminala bomo uporabljali za zagon zalednega in čelnega dela aplikacije
 
-2. V prvem oknu se z ukazom `cd backend` pomaknemo v zaledni del
+2. V prvem terminalnem oknu se z ukazom `cd backend` pomaknemo v zaledni del
 
 3. V zalednem delu delu najprej poženemo ukaz `npm install`, kar bo namestilo vse potrebne pakete
 
