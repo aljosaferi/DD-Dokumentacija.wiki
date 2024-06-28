@@ -1,3 +1,7 @@
+## Razvojno okolje
+
+Za razvojno okolje je potrebno uporabiti [Jetpack IDEA](https://www.jetbrains.com/idea/download/?section=windows). Gre za IDE podjetja JetBrains, ki razvijalcem omogoča lažje in hitrejše ustvarjanje programske opreme.
+
 ## Navodila za namestitev vmesnika
 
 1. Kloniramo repozitorij in ga odpremo v okolju jetpack compose. 
