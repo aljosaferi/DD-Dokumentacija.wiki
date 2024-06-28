@@ -1,1 +1,3 @@
-Welcome to the DD-Dokumentacija wiki!
+## Github wiki skupine Kompajler
+
+Pozdravljeni, smo Aljoša Golob, Jan Vališer in Nikola Popovski, člani projektne skupine Kompajler. Smo dijaki na Fakulteti za elektrotehniko, računalništvo in informatiko. Ta github wiki je namenjen dokumentaciji naše rešitve, ki smo jo ustvarili v okviru projekta **"Izgradnja platforme veriženja blokov in njena uporaba pri razvoju digitalnih dvojčkov"**, pod mentorstvom Doc. Dr. Uroša Mlakarja.
