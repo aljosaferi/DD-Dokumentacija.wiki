@@ -1,6 +1,6 @@
 ## **Wiki**
 
-* [Domov](https://github.com/aljosaferi/DD-Dokumentacija/wiki)
+* [Domov](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Doma%C4%8Da-stran)
 
 * [Projektne specifikacije](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Projektne-specifikacije)
 
