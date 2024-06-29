@@ -38,11 +38,11 @@ Brisanje je zelo preprosto.
 
 3.	Ko smo končali, pritisnemo Create
 
-## Kot administrator si želim editad restavracijo.
+## Kot administrator si želim spremeniti podatke določene restavracije.
 
 1.	V pogledu ”Restaurants” so prikazane vse restavracije. Če želimo restavracijo spremenit pritisnemo na ikono s peresom.
 
-2.	Odpre se pogled, v katerem lahko pdoatke poljubno spremenimo
+2.	Odpre se pogled, v katerem lahko podatke poljubno spremenimo
 
 3.	Ko smo s podatki zadovoljni, pritisnemo gumb ”Create”
 
