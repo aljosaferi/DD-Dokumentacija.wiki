@@ -564,7 +564,7 @@ create: async function (req, res) {
 },
 ```
 
-* **update** - posodbi uporabnika
+* **update** - posodobi uporabnika
 
 ```js
 update: function (req, res) {
@@ -632,6 +632,453 @@ remove: function (req, res) {
 ```
 
 ---
+
+## Kot uporabnik želim pridobiti podatke o restavracijah [[DD-40]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-40)
+
+Podobno kot za uporabnike generiramo **model**, **poti** in **kontroler** z ukazom `mongoose-gen`.
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/a334e502-4288-4810-b7f6-d2780b7fe263)
+
+### Ustvari model za restavracije [[DD-283]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-283)
+
+Zgeneriran model posodobimo tako, da dodamo **omejitve required**. Ker mongoose-gen ne omogoča, da definiramo **tip elementov** polja, jih vnesemo ročno.
+
+```js
+var restaurantSchema = new Schema({
+	'name' : { type: String, required: true },
+	'address' : { type: String, required: true },
+	'owner' : {
+		type: Schema.Types.ObjectId,
+		ref: 'user',
+		required: true
+	},
+	'photo' : {
+		type: Schema.Types.ObjectId,
+		ref: 'photo',
+		required: true
+	},
+	'mealPrice' : { type: Number, required: true },
+	'mealSurcharge' : { type: Number, required: true },
+	'workingHours' : {                                        // 👈 workingHours spremenimo v array objektov
+		type: [{
+			day: { type: String, required: true },    // 👈 dan v tednu
+			open: { type: String, required: true },   // 👈 ob kateri uri se na ta dan restavracija odpre
+			close: { type: String, required: true }   // 👈  ob kateri uri se na ta dan restavracija zapre
+		}],
+		required: true
+	},
+	'tags' : {
+		type: [{
+			type: mongoose.Schema.Types.ObjectId,
+			ref: 'tag',
+			required: true 
+		}],
+		required: true,
+		default : []                                      // 👈 privzeto prazno polje
+	},
+    },
+},
+```
+
+### Dodaj poti (routes) za restavracije [[DD-284]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-284)
+
+Ker je datoteka restaurantRoutes.js zgenerirana ustrezno, je ni treba spreminjati. Da pa se bo ob zahtevah z naslovi, ki se začnejo s /restaurants/, uporabil ustrezni usmernik (router) moramo v datoteko app.js dodati naslednje:
+
+```js
+var restaurantsRouter = require('./routes/restaurantRoutes.js');
+/...
+app.use('/restaurants', restaurantsRouter);
+```
+
+### Ustvari kontroler za restavracije [[DD-283]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-283)
+
+Ker je **express-mongoose-generator** zastareli modul, posodobimo funkcije, tako, da namesto **povratnih klicev** (Callback) uporabljajo **Obljube** (Promise). Prav tako dodamo nekatere varnostne funkcionalnosti.
+
+* **list** - vrne seznam restavracij
+
+```js
+list: function (req, res) {
+    RestaurantModel.find(filter)
+    .populate('tags')
+    .populate('photo')                  // 👈 Pridobi sliko restavracije
+    .then(restaurants => {
+        return res.json(restaurants);   // 👈 V primeru, da je vse v redu vrne seznam restavracij
+    }).catch(err => {                   // 👈 Če pride do napake, vrne kodo 500
+        return res.status(500).json({   
+            message: 'Error when getting restaurants.',
+            error: err
+        });
+    });
+},
+```
+
+* **show** - vrne eno restavracijo
+
+```js
+show: function (req, res) {
+    var id = req.params.id;                 // 👈 Iz zahteve pridobi id restavracije, katere podatke želimo
+
+    RestaurantModel.findOne({_id: id})
+    .populate('menus')                      // 👈 Pridobi menije restavracije
+    .populate('photo')                      // 👈 Pridobi sliko restavracije
+    .then(restaurant => {                   
+        if (!restaurant) {                  // 👈 V primeru, da taka restavracija ne obstaja vrne kodo 404
+            return res.status(404).json({
+                message: 'No such restaurant'
+            });
+        }
+
+        return res.json(restaurant);        // 👈 V primeru, da je vse v redu vrne restavracijo
+    })
+    .catch(err => {
+        return res.status(500).json({       // 👈 Če pride do napake, vrne kodo 500
+            message: 'Error when getting restaurant.',
+            error: err
+        });
+    });
+},
+```
+
+* **create** - ustvari restavracijo
+
+```js
+create: async function (req, res) {
+    var ownerId = req.user._id;                            // 👈 Če restavracijo ustvarja lastnik restavracije
+    if(req.body.owner && req.user.userType === 'admin') {  // 👈 Če restavracijo ustvarja administrator
+        ownerId = req.body.owner;                          // 👈 Eksplicitno nastavimo lastnika
+    }
+
+    var restaurant = new RestaurantModel({
+        name : req.body.name,
+        address : req.body.address,
+        owner : ownerId,
+        photo : process.env.DEFAULT_RESTAURANT_PHOTO_ID,
+        mealPrice : req.body.mealPrice,
+        mealSurcharge : req.body.mealSurcharge,
+        workingHours : req.body.workingHours,
+        location : coords,
+    });
+
+    restaurant.save()                                      // 👈 Restavracijo shranimo v bazo
+    .then(restaurant => {                                  // 👈 Če je vse v redu, vrnemo ustvarjeno restavracijo
+        return res.status(201).json(restaurant)
+    })
+    .catch(err => {                                        // 👈 Če ob shranjevanju pride do napake vrnemo kodo 500
+        console.log("ERROR" + err);
+        return res.status(500).json({
+            message: 'Error when creating restaurant',
+            error: err
+        });
+    });
+},
+```
+
+* **update** - posodobi restavracijo
+
+```js
+update: function (req, res) {
+    var id = req.params.id;                                     // 👈 Iz zahteve pridobi id restavracije, ki jo želimo spremeniti
+
+    var ownerId = req.user._id;                                 // 👈 Če restavracijo spreminja lastnik restavracije
+    if(req.body.owner && req.user.userType === 'admin') {       // 👈 Če restavracijo spreminja administrator
+        ownerId = req.body.owner;                               // 👈 Eksplicitno nastavimo lastnika
+    }
+
+    RestaurantModel.findOne({_id: id})
+    .then(restaurant => {
+        if (!restaurant) {                                      // 👈 Če taka restavracija ne obstaja vrnemo kodo 404
+            return res.status(404).json({
+                message: 'No such restaurant'
+            });
+        }
+
+        restaurant.name = req.body.name ? req.body.name : restaurant.name;
+        restaurant.address = req.body.address ? req.body.address : restaurant.address;
+        restaurant.owner = ownerId;
+        restaurant.photo = req.body.photo ? req.body.photo : restaurant.photo;
+        restaurant.mealPrice = req.body.mealPrice ? req.body.mealPrice : restaurant.mealPrice;
+        restaurant.mealSurcharge = req.body.mealSurcharge ? req.body.mealSurcharge : restaurant.mealSurcharge;
+        restaurant.workingHours = req.body.workingHours ? req.body.workingHours : restaurant.workingHours;
+
+        restaurant.save()                                       // 👈 Restavracijo shranimo v bazo
+        .then(restaurant => {                                   // 👈 Če je vse v redu, vrnemo spremenjeno restavracijo
+            return res.json(restaurant);
+        })
+        .catch(err => {                                         // 👈 Če ob shranjevanju pride do napake vrnemo kodo 500
+            return res.status(500).json({
+                message: 'Error when updating restaurant.',
+                error: err
+            });
+        });
+    })
+    .catch(err => {                                             // 👈 Če ob iskanju restavracije pride do napake vrnemo kodo 500
+        return res.status(500).json({
+            message: 'Error when getting restaurant',
+            error: err
+        });
+    });
+},
+```
+
+* **remove** - odstrani restavracijo
+
+```js
+remove: function (req, res) {
+    var id = req.params.id;                         // 👈 Iz zahteve pridobi id restavracije, ki ga želimo izbrisati
+
+    RestaurantModel.findOneAndDelete({ _id: id })   // 👈 Poišče restavracijo iz baze in jo izbriše
+    .then(restaurant => {                           // 👈 Če taka restavracija ne obstaja vrnemo kodo 404
+        if (!restaurant) {
+            return res.status(404).json({
+                message: 'No such restaurant'
+            });
+        }
+
+        return res.status(204).json();
+    })
+    .catch(err => {                                 // 👈 Če ob brisanju restavracije pride do napake vrnemo kodo 500
+        return res.status(500).json({
+            message: 'Error when deleting the restaurant.',
+            error: err
+        });
+    });
+}
+```
+
+---
+
+## Kot uporabnik želim pridobiti podatke o restavracijah [[DD-40]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-40)
+
+Podobno kot za uporabnike generiramo **model**, **poti** in **kontroler** z ukazom `mongoose-gen`.
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/a334e502-4288-4810-b7f6-d2780b7fe263)
+
+### Ustvari model za restavracije [[DD-283]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-283)
+
+Zgeneriran model posodobimo tako, da dodamo **omejitve required**. Ker mongoose-gen ne omogoča, da definiramo **tip elementov** polja, jih vnesemo ročno.
+
+```js
+var restaurantSchema = new Schema({
+	'name' : { type: String, required: true },
+	'address' : { type: String, required: true },
+	'owner' : {
+		type: Schema.Types.ObjectId,
+		ref: 'user',
+		required: true
+	},
+	'photo' : {
+		type: Schema.Types.ObjectId,
+		ref: 'photo',
+		required: true
+	},
+	'mealPrice' : { type: Number, required: true },
+	'mealSurcharge' : { type: Number, required: true },
+	'workingHours' : {                                        // 👈 workingHours spremenimo v array objektov
+		type: [{
+			day: { type: String, required: true },    // 👈 dan v tednu
+			open: { type: String, required: true },   // 👈 ob kateri uri se na ta dan restavracija odpre
+			close: { type: String, required: true }   // 👈  ob kateri uri se na ta dan restavracija zapre
+		}],
+		required: true
+	},
+	'tags' : {
+		type: [{
+			type: mongoose.Schema.Types.ObjectId,
+			ref: 'tag',
+			required: true 
+		}],
+		required: true,
+		default : []                                      // 👈 privzeto prazno polje
+	},
+    },
+},
+```
+
+### Dodaj poti (routes) za restavracije [[DD-284]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-284)
+
+Ker je datoteka restaurantRoutes.js zgenerirana ustrezno, je ni treba spreminjati. Da pa se bo ob zahtevah z naslovi, ki se začnejo s /restaurants/, uporabil ustrezni usmernik (router) moramo v datoteko app.js dodati naslednje:
+
+```js
+var restaurantsRouter = require('./routes/restaurantRoutes.js');
+/...
+app.use('/restaurants', restaurantsRouter);
+```
+
+### Ustvari kontroler za restavracije [[DD-283]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-283)
+
+Ker je **express-mongoose-generator** zastareli modul, posodobimo funkcije, tako, da namesto **povratnih klicev** (Callback) uporabljajo **Obljube** (Promise). Prav tako dodamo nekatere varnostne funkcionalnosti.
+
+* **list** - vrne seznam restavracij
+
+```js
+list: function (req, res) {
+    RestaurantModel.find(filter)
+    .populate('tags')
+    .populate('photo')                  // 👈 Pridobi sliko restavracije
+    .then(restaurants => {
+        return res.json(restaurants);   // 👈 V primeru, da je vse v redu vrne seznam restavracij
+    }).catch(err => {                   // 👈 Če pride do napake, vrne kodo 500
+        return res.status(500).json({   
+            message: 'Error when getting restaurants.',
+            error: err
+        });
+    });
+},
+```
+
+* **show** - vrne eno restavracijo
+
+```js
+show: function (req, res) {
+    var id = req.params.id;                 // 👈 Iz zahteve pridobi id restavracije, katere podatke želimo
+
+    RestaurantModel.findOne({_id: id})
+    .populate('menus')                      // 👈 Pridobi menije restavracije
+    .populate('photo')                      // 👈 Pridobi sliko restavracije
+    .then(restaurant => {                   
+        if (!restaurant) {                  // 👈 V primeru, da taka restavracija ne obstaja vrne kodo 404
+            return res.status(404).json({
+                message: 'No such restaurant'
+            });
+        }
+
+        return res.json(restaurant);        // 👈 V primeru, da je vse v redu vrne restavracijo
+    })
+    .catch(err => {
+        return res.status(500).json({       // 👈 Če pride do napake, vrne kodo 500
+            message: 'Error when getting restaurant.',
+            error: err
+        });
+    });
+},
+```
+
+* **create** - ustvari restavracijo
+
+```js
+create: async function (req, res) {
+    var ownerId = req.user._id;                            // 👈 Če restavracijo ustvarja lastnik restavracije
+    if(req.body.owner && req.user.userType === 'admin') {  // 👈 Če restavracijo ustvarja administrator
+        ownerId = req.body.owner;                          // 👈 Eksplicitno nastavimo lastnika
+    }
+
+    var restaurant = new RestaurantModel({
+        name : req.body.name,
+        address : req.body.address,
+        owner : ownerId,
+        photo : process.env.DEFAULT_RESTAURANT_PHOTO_ID,
+        mealPrice : req.body.mealPrice,
+        mealSurcharge : req.body.mealSurcharge,
+        workingHours : req.body.workingHours,
+        location : coords,
+    });
+
+    restaurant.save()                                      // 👈 Restavracijo shranimo v bazo
+    .then(restaurant => {                                  // 👈 Če je vse v redu, vrnemo ustvarjeno restavracijo
+        return res.status(201).json(restaurant)
+    })
+    .catch(err => {                                        // 👈 Če ob shranjevanju pride do napake vrnemo kodo 500
+        console.log("ERROR" + err);
+        return res.status(500).json({
+            message: 'Error when creating restaurant',
+            error: err
+        });
+    });
+},
+```
+
+* **update** - posodobi restavracijo
+
+```js
+update: function (req, res) {
+    var id = req.params.id;                                     // 👈 Iz zahteve pridobi id restavracije, ki jo želimo spremeniti
+
+    var ownerId = req.user._id;                                 // 👈 Če restavracijo spreminja lastnik restavracije
+    if(req.body.owner && req.user.userType === 'admin') {       // 👈 Če restavracijo spreminja administrator
+        ownerId = req.body.owner;                               // 👈 Eksplicitno nastavimo lastnika
+    }
+
+    RestaurantModel.findOne({_id: id})
+    .then(restaurant => {
+        if (!restaurant) {                                      // 👈 Če taka restavracija ne obstaja vrnemo kodo 404
+            return res.status(404).json({
+                message: 'No such restaurant'
+            });
+        }
+
+        restaurant.name = req.body.name ? req.body.name : restaurant.name;
+        restaurant.address = req.body.address ? req.body.address : restaurant.address;
+        restaurant.owner = ownerId;
+        restaurant.photo = req.body.photo ? req.body.photo : restaurant.photo;
+        restaurant.mealPrice = req.body.mealPrice ? req.body.mealPrice : restaurant.mealPrice;
+        restaurant.mealSurcharge = req.body.mealSurcharge ? req.body.mealSurcharge : restaurant.mealSurcharge;
+        restaurant.workingHours = req.body.workingHours ? req.body.workingHours : restaurant.workingHours;
+
+        restaurant.save()                                       // 👈 Restavracijo shranimo v bazo
+        .then(restaurant => {                                   // 👈 Če je vse v redu, vrnemo spremenjeno restavracijo
+            return res.json(restaurant);
+        })
+        .catch(err => {                                         // 👈 Če ob shranjevanju pride do napake vrnemo kodo 500
+            return res.status(500).json({
+                message: 'Error when updating restaurant.',
+                error: err
+            });
+        });
+    })
+    .catch(err => {                                             // 👈 Če ob iskanju restavracije pride do napake vrnemo kodo 500
+        return res.status(500).json({
+            message: 'Error when getting restaurant',
+            error: err
+        });
+    });
+},
+```
+
+* **remove** - odstrani restavracijo
+
+```js
+remove: function (req, res) {
+    var id = req.params.id;                         // 👈 Iz zahteve pridobi id restavracije, ki ga želimo izbrisati
+
+    RestaurantModel.findOneAndDelete({ _id: id })   // 👈 Poišče restavracijo iz baze in jo izbriše
+    .then(restaurant => {                           // 👈 Če taka restavracija ne obstaja vrnemo kodo 404
+        if (!restaurant) {
+            return res.status(404).json({
+                message: 'No such restaurant'
+            });
+        }
+
+        return res.status(204).json();
+    })
+    .catch(err => {                                 // 👈 Če ob brisanju restavracije pride do napake vrnemo kodo 500
+        return res.status(500).json({
+            message: 'Error when deleting the restaurant.',
+            error: err
+        });
+    });
+}
+```
+
+
+---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 V datoteki **userController** posodobimo funkcijo **create** tako, da preden uporabnika ustvarimo, preverimo ali uporabnik s takim uporabniškim imenom v bazi že obstaja.
