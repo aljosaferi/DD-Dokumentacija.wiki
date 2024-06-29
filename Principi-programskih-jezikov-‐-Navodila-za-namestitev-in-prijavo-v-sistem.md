@@ -10,4 +10,4 @@ Za razvojno okolje je potrebno uporabiti [Jetpack IDEA](https://www.jetbrains.co
 
 3. Preden vse skupaj zaženemo moramo v env datoteki še spremeniti uporabniško ime in geslo na administratorsko, drugače baze ne moremo spreminjati. 
 
-4. Ko smo vse to naredili lahko zaženemo program.
+4. Ko smo vse to naredili moramo še zagnati zaledni del. Navodila za to so pod [Spletno programiranje ‐ Navodila za namestitev in prijavo v sistem](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Spletno-programiranje-%E2%80%90-Navodila-za-namestitev-in-prijavo-v-sistem) :)
