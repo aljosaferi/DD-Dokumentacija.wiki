@@ -153,8 +153,528 @@ Ter odstranimo **'hbs'** iz **odvisnosti** projekta, oziroma uporabimo ukaz `npm
 
 ## Kot uporabnik želim pridobiti podatke o uporabnikih [[DD-42]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-42)
 
+Za generiranje **modela** (model), **kontrolerja (controller) in **poti** (routes) uporabimo [**express-mongoose-generator**](https://github.com/DamienP33/express-mongoose-generator), ki ga naložimo z ukazom
+
+`npm install express-mongoose-generator -g`
+
+Nato v direktoriju **backend** uporabimo ukaz `mongoose-gen`. 
+
+Najprej Pod 'Model Name' vpišemo **ime zbirke** (collection-a), nato pa pod 'Field Name' dodajamo **imena lastnosti** (properties) in pod 'Field Type' **tip** lastnosti.
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/85acfa3f-8818-45ea-995f-a49dfb175787)
+
+Zgenerirali so se 3 novi direktoriji: **models**, **routes** in **controllers**. V njih pa najdemo naslednje datoteke:
+
+* **userModel.js** - model za uporabnika
+
+```js
+var mongoose = require('mongoose');
+var Schema   = mongoose.Schema;
+
+var userSchema = new Schema({
+	'username' : String,
+	'firstName' : String,
+	'lastName' : String,
+	'email' : String,
+	'password' : String,
+	'profilePhoto' : {
+	 	type: Schema.Types.ObjectId,
+	 	ref: 'profilePhoto'
+	},
+	'userType' : String
+});
+
+module.exports = mongoose.model('user', userSchema);
+
+```
+
+* **userRoutes.js** - poti za uporabnika
+
+```js
+var express = require('express');
+var router = express.Router();
+var userController = require('../controllers/userController.js');
+
+/*
+ * GET
+ */
+router.get('/', userController.list);
+
+/*
+ * GET
+ */
+router.get('/:id', userController.show);
+
+/*
+ * POST
+ */
+router.post('/', userController.create);
+
+/*
+ * PUT
+ */
+router.put('/:id', userController.update);
+
+/*
+ * DELETE
+ */
+router.delete('/:id', userController.remove);
+
+module.exports = router;
+```
+
+* **userController.js** - kontroler za uporabnika
+
+```js
+var UserModel = require('../models/userModel.js');
+
+/**
+ * userController.js
+ *
+ * @description :: Server-side logic for managing users.
+ */
+module.exports = {
+
+    /**
+     * userController.list()
+     */
+    list: function (req, res) {
+        UserModel.find(function (err, users) {
+            if (err) {
+                return res.status(500).json({
+                    message: 'Error when getting user.',
+                    error: err
+                });
+            }
+
+            return res.json(users);
+        });
+    },
+
+    /**
+     * userController.show()
+     */
+    show: function (req, res) {
+        var id = req.params.id;
+
+        UserModel.findOne({_id: id}, function (err, user) {
+            if (err) {
+                return res.status(500).json({
+                    message: 'Error when getting user.',
+                    error: err
+                });
+            }
+
+            if (!user) {
+                return res.status(404).json({
+                    message: 'No such user'
+                });
+            }
+
+            return res.json(user);
+        });
+    },
+
+    /**
+     * userController.create()
+     */
+    create: function (req, res) {
+        var user = new UserModel({
+			username : req.body.username,
+			firstName : req.body.firstName,
+			lastName : req.body.lastName,
+			email : req.body.email,
+			password : req.body.password,
+			profilePhoto : req.body.profilePhoto,
+			userType : req.body.userType
+        });
+
+        user.save(function (err, user) {
+            if (err) {
+                return res.status(500).json({
+                    message: 'Error when creating user',
+                    error: err
+                });
+            }
+
+            return res.status(201).json(user);
+        });
+    },
+
+    /**
+     * userController.update()
+     */
+    update: function (req, res) {
+        var id = req.params.id;
+
+        UserModel.findOne({_id: id}, function (err, user) {
+            if (err) {
+                return res.status(500).json({
+                    message: 'Error when getting user',
+                    error: err
+                });
+            }
+
+            if (!user) {
+                return res.status(404).json({
+                    message: 'No such user'
+                });
+            }
+
+            user.username = req.body.username ? req.body.username : user.username;
+			user.firstName = req.body.firstName ? req.body.firstName : user.firstName;
+			user.lastName = req.body.lastName ? req.body.lastName : user.lastName;
+			user.email = req.body.email ? req.body.email : user.email;
+			user.password = req.body.password ? req.body.password : user.password;
+			user.profilePhoto = req.body.profilePhoto ? req.body.profilePhoto : user.profilePhoto;
+			user.userType = req.body.userType ? req.body.userType : user.userType;
+			
+            user.save(function (err, user) {
+                if (err) {
+                    return res.status(500).json({
+                        message: 'Error when updating user.',
+                        error: err
+                    });
+                }
+
+                return res.json(user);
+            });
+        });
+    },
+
+    /**
+     * userController.remove()
+     */
+    remove: function (req, res) {
+        var id = req.params.id;
+
+        UserModel.findByIdAndRemove(id, function (err, user) {
+            if (err) {
+                return res.status(500).json({
+                    message: 'Error when deleting the user.',
+                    error: err
+                });
+            }
+
+            return res.status(204).json();
+        });
+    }
+};
+```
 
 
+### Ustvari model za uporabnike [[DD-201]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-201)
+
+Da bodo podatki, ki bodo shranjeni v podatkovno bazo, veljavni dodamo omejitev **required**. S tem zagotovimo, da objekt mora imeti dano lastnost, drugače mongoose javi **napako**. Prav tako omejimo vrednosti, ki jih lahko ima lastnost userType z uporabo **enum**
+
+```js
+var userSchema = new Schema({
+	'username' : { type: String, required: true },
+	'firstName' : { type: String, required: true },
+	'lastName' : { type: String, required: true },
+	'email' : { type: String, required: true },
+	'password' : { type: String, required: true },
+	'profilePhoto' : {
+	 	type: Schema.Types.ObjectId,
+	 	ref: 'profilePhoto',
+		required: true
+	},
+	'userType' : { type: String, enum: ['regular', 'restaurantOwner', 'admin'], required: true }
+});
+```
+
+V primeru, da bo uporabnik tipa **'restaurantOwner'**, bo lahko lastnik restavracij. Zato v model dodamo virtualno polje (virtual array) **restaurants**
+
+```js
+userSchema.virtual('restaurants', {
+	ref: 'restaurant',
+	localField: '_id',
+	foreignField: 'owner'
+})
+```
+
+Ker želimo, da se uporabnikovo geslo pred shranjevanjem v bazo **zašifrira** (hash-a) z ukazom `npm install bycrypt` dodamo modul **bycrypt**.
+```json
+"bcrypt": "^5.1.1",
+```
+Nato v modelu uporabimo kljuko (hook-a) **pre**, ki nam omogoča, da se pred danim dogodkom izvede del kode, ki ga definiramo. V tem primeru je to dogodek **'save'**.
+
+```js
+userSchema.pre('save', function(next) {
+	var user = this;
+	if (!user.isModified('password')) {
+        return next();
+    }
+	bcrypt.hash(user.password, 10, function(err, hash){
+		if(err){
+			return next(err);
+		}
+		user.password = hash;
+		next();
+	});
+});
+```
+
+Prav tako želimo, da se ob **brisanju uporabnika** izbriše tudi njegova **profilna slika** in njegove **restavracije** (če jih ima), uporabimo kljuko **pre** tudi ob dogodku 'findOneAndDelete' (najdi enega in ga izbriši).
+
+```js
+userSchema.pre('findOneAndDelete', async function(next) {
+	try {
+		const user = await this.model.findOne(this.getFilter()).populate('restaurants');
+
+		if(user) {
+			if (user.profilePhoto.toString() !== process.env.DEFAULT_AVATAR_ID) {
+				await PhotoModel.findOneAndDelete({ _id: user.profilePhoto });
+			}
+			await RestaurantModel.updateMany(
+				{}, 
+				{ $pull: { ratings: { user: user._id } } }
+			);
+			if(user.userType === "restaurantOwner") {
+				for (let restaurantId of user.restaurants) {
+					await RestaurantModel.findOneAndDelete({_id: restaurantId})
+				}
+			}
+		}
+		next()
+	} catch(error) {
+		next(error)
+	}
+});
+```
+
+### Dodaj poti (routes) za uporabnike [[DD-274]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-274)
+
+Ker je datoteka **userRoutes.js** zgenerirana ustrezno, je ni treba spreminjati. Da pa se bo ob zahtevah z naslovi, ki se začnejo s `/users/`, uporabil ustrezni usmernik (router) moramo v datoteko **app.js** dodati naslednje:
+
+```js
+var usersRouter = require('./routes/userRoutes.js');
+//...
+app.use('/users', usersRouter);
+```
+
+### Ustvari kontroler za uporabnike [[DD-282]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-282)
+
+Ker je **express-mongoose-generator** zastareli modul, posodobimo funkcije, tako, da namesto **povratnih klicev** (Callback) uporabljajo **Obljube** (Promise). Prav tako dodamo nekatere varnostne funkcionalnosti.
+
+* **list** - vrne seznam uporabnikov
+
+```js
+list: function (req, res) {
+    UserModel.find()
+    .select('-password')          // 👈 Ne vključuje gesel uporabnikov
+    .populate('profilePhoto')     // 👈 Pridobi profilno sliko uporabnika
+    .then(users => {
+        return res.json(users);   // 👈 V primeru, da je vse v redu vrne seznam uporabnikov
+    })
+    .catch(err => {               // 👈 Če pride do napake, vrne kodo 500
+        return res.status(500).json({
+            message: 'Error when getting users.',
+            error: err
+        });
+    })
+},
+```
+
+* **show** - vrne enega uporabnika
+
+```js
+show: function (req, res) {
+    var id = req.params.id;           // 👈 Iz zahteve pridobi id uporabnika, katerega podatke želimo
+    
+    UserModel.findOne({_id: id})
+    .select('-password')              // 👈 Ne vključuje gesla uporabnika
+    .populate('profilePhoto')         // 👈 Pridobi profilno sliko uporabnika
+    .populate({                       // 👈 Pridobi restavracije uporabnika (če jih ima)
+        path: 'restaurants',
+        populate: { path: 'menus' }
+    })
+    .then(user => {                   // 👈 V primeru, da je vse v redu vrne uporabnika
+        if (!user) {
+            return res.status(404).json({
+                message: 'No such user'
+            });
+        }
+
+        return res.json(user);
+    })
+    .catch(err => {                   // 👈 Če pride do napake, vrne kodo 500
+        return res.status(500).json({
+            message: 'Error when getting user.',
+            error: err
+        });
+    });
+},
+```
+
+* **create** - ustvari uporabnika
+
+```js
+create: async function (req, res) {
+    if(req.body.userType === "admin") {        // 👈 Če želimo ustvariti uporabnika tipa admin
+        try {
+            const user = await UserModel.findById(req.user._id);
+            if(!user) {
+                return res.status(404).json({
+                    message: 'User does not exist',
+                    });
+                }
+
+            if(user.userType !== "admin") {    // 👈 in nismo prijavljeni kot admin, vrne napako
+                return res.status(403).json({
+                    message: "Non-admin users are not allowed to create admin accounts",
+                });
+            }
+        } catch(err) {
+            return res.status(500).json({
+                message: 'Cannot create admin account',
+                error: err
+            });
+        }
+    }
+
+    try {
+        var user = new UserModel({             // 👈 Ustvarimo novega uporabnika
+            username : req.body.username,
+            firstName : req.body.firstName,
+            lastName : req.body.lastName,
+            email : req.body.email,
+            password : req.body.password,
+            profilePhoto : process.env.DEFAULT_AVATAR_ID,
+            userType : req.body.userType,
+        });
+
+    } catch(err) {                             // 👈 Če ob ustvarjanju objekta pride do napake vrnemo kodo 500
+        return res.status(500).json({
+            message: 'Cannot create account',
+            error: err
+        });
+    }
+
+    user.save()                                // 👈 Uporabnika shranimo v bazo
+    .then(user => {                            // 👈 Če je vse v redu, vrnemo ustvarjenega uporabnika
+        return res.status(201).json(user);
+    })
+    .catch(err => {                            // 👈 Če ob shranjevanju pride do napake vrnemo kodo 500
+        return res.status(500).json({
+            message: 'Error when creating user',
+            error: err
+        });
+    });
+},
+```
+
+* **update** - posodbi uporabnika
+
+```js
+update: function (req, res) {
+    var id = req.params.id;            // 👈 Iz zahteve pridobi id uporabnika, ki ga želimo spremeniti
+
+    UserModel.findOne({_id: id})
+    .populate('profilePhoto')          // 👈 Pridobi profilno sliko uporabnika
+    .then(user => {                    
+        if (!user) {                   // 👈 Če tak uporabnik ne obstaja vrnemo kodo 404
+            return res.status(404).json({
+                message: 'No such user'
+            });
+        }
+
+        user.username = req.body.username ? req.body.username : user.username;
+        user.firstName = req.body.firstName ? req.body.firstName : user.firstName;
+        user.lastName = req.body.lastName ? req.body.lastName : user.lastName;
+        user.email = req.body.email ? req.body.email : user.email;
+        if (req.body.password) {
+            user.password = req.body.password;
+        }
+
+        user.save()                    // 👈 Uporabnika shranimo v bazo
+        .then(user => {                // 👈 Če je vse v redu, vrnemo spremenjenega uporabnika
+            return res.status(201).json(user);
+        })
+        .catch(err => {                // 👈 Če ob shranjevanju pride do napake vrnemo kodo 500
+            return res.status(500).json({
+            message: 'Error when creating user',
+            error: err
+            });
+        });
+    })
+    .catch(err => {                    // 👈 Če ob iskanju uporabnika pride do napake vrnemo kodo 500
+        return res.status(500).json({
+            message: 'Error when getting user',
+            error: err
+        });
+    });
+},
+```
+
+* **remove** - odstrani uporabnika
+
+```js
+remove: function (req, res) {
+    var id = req.params.id;                  // 👈 Iz zahteve pridobi id uporabnika, ki ga želimo izbrisati
+    UserModel.findOneAndDelete({ _id: id })  // 👈 Poišče uporabnika iz baze in ga izbriše
+    .then(user => {                          // 👈 Če tak uporabnik ne obstaja vrnemo kodo 404
+        if (!user) {
+            return res.status(404).json({
+                message: 'No such user'
+            });
+        }
+
+        return res.status(204).json();
+    })
+    .catch(err => {                          // 👈 Če ob brisanju uporabnika pride do napake vrnemo kodo 500
+        return res.status(500).json({
+            message: 'Error when deleting the user.',
+            error: err
+        });
+    });
+},
+```
+
+---
+
+
+V datoteki **userController** posodobimo funkcijo **create** tako, da preden uporabnika ustvarimo, preverimo ali uporabnik s takim uporabniškim imenom v bazi že obstaja.
+
+```js
+const existingUser = await UserModel.findOne({ username: req.body.username }); // 👈 Poiščemo uporabnika z tem uporabniškim imenom
+        
+if (existingUser) {                                                            // 👈 Če tak uporabnik obstaja, vrnemo napako
+    return res.status(400).json({
+        message: 'Uporabnik s takim uporabniškim imenom že obstaja',
+    });
+}
+//...                                                                          // 👈 V nasprotnem primeru ustvarimo uporabnika
+```
+
+
+---
+
+Shemi za uporabnika pa dodamo statično metodo **authenticate**, s katero preverimo, ali se vneseno geslo in geslo v bazi (ki je zašifrirano) ujemata.
+
+```js
+userSchema.statics.authenticate = function(username, password, callback){
+	User.findOne({username: username})
+	.populate('profilePhoto')
+	.then(user => {
+		if(!user) {
+			var err = new Error("User not found.");
+			err.status = 401;
+			return callback(err);
+		} 
+		bcrypt.compare(password, user.password, function(err, result){
+			if(result === true){
+				return callback(null, user);
+			} else{
+				return callback();
+			}
+		});
+	})
+	.catch(err => {
+		return callback(err);
+	});
+}
+```
 
 
 
