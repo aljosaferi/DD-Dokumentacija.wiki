@@ -637,14 +637,14 @@ remove: function (req, res) {
 V datoteki **userController** posodobimo funkcijo **create** tako, da preden uporabnika ustvarimo, preverimo ali uporabnik s takim uporabniškim imenom v bazi že obstaja.
 
 ```js
-const existingUser = await UserModel.findOne({ username: req.body.username }); // 👈 Poiščemo uporabnika z tem uporabniškim imenom
-        
-if (existingUser) {                                                            // 👈 Če tak uporabnik obstaja, vrnemo napako
+const existingUser = await UserModel.findOne({ username: req.body.username });
+                                     // ☝️ Poiščemo uporabnika z tem uporabniškim imenom
+if (existingUser) {                  // 👈 Če tak uporabnik obstaja, vrnemo napako
     return res.status(400).json({
         message: 'Uporabnik s takim uporabniškim imenom že obstaja',
     });
 }
-//...                                                                          // 👈 V nasprotnem primeru ustvarimo uporabnika
+//...                                // 👈 V nasprotnem primeru ustvarimo uporabnika
 ```
 
 
