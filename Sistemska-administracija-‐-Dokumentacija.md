@@ -159,3 +159,7 @@ services:
 ### Povzetek docker-compose.prod.yml datoteke
 
 Ta konfiguracija omogoča Docker Compose, da ustvari in zažene oba kontejnerja (backend in frontend) ter pravilno poveže njihova vrata z vrati na gostitelju.
+
+## 2. projektna naloga Azure
+
+2 projektna naloga 
