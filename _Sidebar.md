@@ -12,6 +12,8 @@
 
 * [Dokumentacija](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Spletno-programiranje-%E2%80%90-Dokumentacija-izvedenih-lastnosti)
 
+* [Uporaba API-ja](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Spletno-programiranje-%E2%80%90-Uporaba-API%E2%80%90ja)
+
 ## **Principi programskih jezikov**
 
 * [Navodila za namestitev](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Principi-programskih-jezikov-%E2%80%90-Navodila-za-namestitev-in-prijavo-v-sistem)
