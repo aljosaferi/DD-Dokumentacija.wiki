@@ -17,7 +17,7 @@ Spletna storitev teče na naslovu http://13.95.23.193:3001. Ta storitev omogoča
 
 ## Restavracije
 
-| **Metoda**    | **Pot**                                | **Potrebna prijava?** | **Moram biti restaurantOwner/admin?** | **Opis**                  |
+| **Metoda**    | **Pot**                                | **Potrebna prijava?** | **Moram biti lastnik restavracije / admin?** | **Opis**                  |
 | :-----------: | :------------------------------------- | :---------------: | :---------------: | :-------------------------------- |
 | GET           | /restaurants`/`                              |        ❌         |        ❌        | Vrne polje vseh restavracij       |
 | GET           | /restaurants`/near`                          |        ❌         |        ❌        | Vrne polje vseh restavracij v bližini točke. Kot poizvedbene parametre podamo **longtitudo** (lon) in **latitudo** (lat) ter **oddaljenost** (distance) |
