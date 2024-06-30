@@ -847,11 +847,11 @@ remove: function (req, res) {
 
 ---
 
-## Kot uporabnik želim pridobiti podatke o menijih [[DD-43]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-43)
+## Kot uporabnik želim pridobiti slike restavracij in uporabnikov [[DD-109]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-109)
 
 Podobno kot za uporabnike generiramo **model**, **poti** in **kontroler** z ukazom `mongoose-gen`.
 
-![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/3dac3af6-118f-496b-af7d-2642a6c4d8e4)
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/e71307ad-c589-482c-9518-f829576e4cff)
 
 ### Ustvari model za menije [[DD-285]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-285)
 
@@ -962,7 +962,7 @@ create: function (req, res) {
 },
 ```
 
-* **update** - posodobi restavracijo
+* **update** - posodobi meni
 
 ```js
 update: function (req, res) {
@@ -1025,11 +1025,437 @@ remove: function (req, res) {
 }
 ```
 
+---
+
+## Kot uporabnik želim pridobiti podatke o menijih [[DD-43]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-43)
+
+Podobno kot za uporabnike generiramo **model**, **poti** in **kontroler** z ukazom `mongoose-gen`.
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/3dac3af6-118f-496b-af7d-2642a6c4d8e4)
+
+### Ustvari model za slike [[DD-280]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-280)
+
+Ker moramo slike shraniti, dodamo v generirano datoteko modula [**fs**](https://nodejs.org/api/fs.html) in [**path**](https://nodejs.org/api/path.html), ki sta v **Node.js** privzeta in ju ne dodajamo eksplicitno.
+
+```js
+const fs = require('fs');
+const path = require('path');
+```
+
+Da bodo podatki, ki bodo shranjeni v podatkovno bazo, veljavni dodamo omejitev required.
+
+```js
+var photoSchema = new Schema({
+	'imagePath' : { type: String, required: true }
+});
+```
+
+Želimo, da se ob brisanju poti slike iz baze izbriše tudi dejanska datoteka (slika), uporabimo kljuko **pre** ob dogodku 'findOneAndDelete' (najdi enega in ga izbriši).
+
+```js
+photoSchema.pre('findOneAndDelete', async function(next) {
+	try {
+		const photo = await this.model.findOne(this.getFilter());
+		if (photo) {
+			fs.unlink(path.join(__dirname, '..', 'public', photo.imagePath), err => {
+				if (err) {
+					console.error('Error when deleting the photo file:', err);
+				}
+			});
+			console.log(5)
+		}
+		next()
+	} catch(error) {
+		next(error)
+	}
+})
+```
+
+### Dodaj poti (routes) za menije [[DD-276]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-276)
+
+Naložimo modul [**multer**](https://www.npmjs.com/package/multer), ki omogoča nalaganje datotek (v našem primeru slik).
+
+`npm install multer`
+
+```json
+"multer": "^1.4.5-lts.1",
+```
+
+V datoteko **photoRoutes.js** vključimo modul **multer** in definiramo pot, kamor se bodo slike shranile
+
+```js
+var multer = require('multer');
+var upload = multer({dest: 'public/images/'});
+```
+
+Prav tako datoteki dodamo nekaj novih poti. 
+
+```js
+//POST
+router.post('/profilePhoto', upload.single('image'), photoController.createProfilePhoto);                     // 👈 objavi profilno sliko uporabnika
+router.post('/restaurantPhoto/:restaurantId', upload.single('image'), photoController.createRestaurantPhoto); // 👈 objavi sliko restavracije
+
+//DELETE
+router.delete('/profilePhoto/:id', photoController.removeProfilePhoto);                                       // 👈 zbriši profilno sliko uporabnika
+router.delete('/restaurantPhoto/:restaurantId/:id', photoController.removeRestaurantPhoto);                   // 👈 zbriši sliko restavracije
+```
+
+Da pa se bo ob zahtevah z naslovi, ki se začnejo s /photos/, uporabil ustrezni usmernik (router) moramo v datoteko app.js dodati naslednje:
+
+```js
+var photosRouter = require('./routes/photoRoutes.js');
+//...
+app.use('/photos', photosRouter);
+```
+
+### Ustvari kontroler za slike [[DD-280]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-280)
+
+Ker je **express-mongoose-generator** zastareli modul, posodobimo funkcije, tako, da namesto **povratnih klicev** (Callback) uporabljajo **Obljube** (Promise). Prav tako dodamo nekatere varnostne funkcionalnosti.
+
+* **list** - vrne seznam slik
+
+```js
+list: function (req, res) {
+    PhotoModel.find()
+    .then(photos => {              // 👈 V primeru, da je vse v redu vrne seznam slik
+        return res.json(photos);
+    })
+    .catch(err => {                // 👈 Če pride do napake, vrne kodo 500
+        return res.status(500).json({
+            message: 'Error when getting photo.',
+            error: err
+        });
+    });
+},
+```
+
+* **show** - vrne eno sliko
+
+```js
+show: function (req, res) {
+    var id = req.params.id;               // 👈 Iz zahteve pridobi id slike, ki jo želimo
+
+    PhotoModel.findOne({_id: id})
+    .then(photo => {
+        if (!photo) {                     // 👈 V primeru, da taka slika ne obstaja vrne kodo 404
+            return res.status(404).json({
+                message: 'No such photo'
+            });
+        }
+
+        return res.json(photo);           // 👈 V primeru, da je vse v redu vrne sliko
+    })
+    .catch(err => {                       // 👈 Če pride do napake, vrne kodo 500
+        return res.status(500).json({
+            message: 'Error when getting photo.',
+            error: err
+        });
+    });
+},
+```
+
+* **createProfilePhoto** - shrani profilno sliko uporabnika
+
+```js
+createProfilePhoto: async function (req, res) {
+    try {
+        var newPhoto = new PhotoModel({
+            imagePath : "/images/" + req.file.filename
+        });
+
+        newPhoto = await newPhoto.save();                                    // 👈 Pot do slike shranimo v bazo
+
+        const user = await UserModel.findOne({_id: req.user._id});           // 👈 Poiščemo uporabnika ki mu nastavljamo sliko
+
+        if(user.profilePhoto.toString() !== process.env.DEFAULT_AVATAR_ID) { // 👈 Če uporabnik nima privzete profilne slike
+            const oldPhoto = await PhotoModel.findOneAndDelete({_id: user.profilePhoto._id});  // 👈 Staro izbrišemo
+        }
+        user.profilePhoto = newPhoto._id;
+        await user.save();                                                   // 👈 Posodobljenega uporabnika shranimo v bazo
+        res.status(200).json(newPhoto);                                      // 👈 Če je vse v redu, vrnemo novo profilno sliko
+    } catch (err) {                                                          // 👈 Če ob shranjevanju slike pride do napake vrnemo kodo 500 
+        return res.status(500).json({ 
+            message: 'Error when creating photo',
+            error: err
+        });
+    }
+},
+```
+
+* **createRestaurantPhoto** - shrani sliko restavracije
+
+```js
+createRestaurantPhoto: async function (req, res) {
+    try {
+        var newPhoto = new PhotoModel({
+            imagePath : "/images/" + req.file.filename
+        });
+
+        newPhoto = await newPhoto.save();             c
+
+        const restaurant = await RestaurantModel.findOne({_id: req.params.restaurantId});
+                                                      // ☝️ Poiščemo restavracijo ki ji nastavljamo sliko
+        if(restaurant.photo.toString() !== process.env.DEFAULT_RESTAURANT_PHOTO_ID) {
+            const oldPhoto = await PhotoModel.findOneAndDelete({_id: restaurant.photo});
+        }                                             // ☝️ Izbrišemo staro sliko restavracije
+        restaurant.photo = newPhoto._id;
+        await restaurant.save();                      // 👈 Posodobljeno restavracijo shranimo v bazo
+        res.status(200).json(newPhoto);               // 👈 Če je vse v redu, vrnemo novo sliko restavracije
+    } catch (err) {                                   // 👈 Če ob shranjevanju slike pride do napake vrnemo kodo 500 
+        return res.status(500).json({
+            message: 'Error when creating photo',
+            error: err
+        });
+    }
+},
+```
+
+* **update** - posodobi sliko
+
+```js
+update: function (req, res) {
+    var id = req.params.id;                // 👈 Iz zahteve pridobi id slike, ki jo želimo spremeniti
+
+    PhotoModel.findOne({_id: id}) 
+    .then(photo => {
+        if (!photo) {                      // 👈 Če taka slika ne obstaja vrnemo kodo 404
+            return res.status(404).json({
+                message: 'No such photo'
+            });
+        }
+
+        photo.imagePath = req.body.imagePath ? req.body.imagePath : photo.imagePath;
+        
+        photo.save()                       // 👈 Sliko shranimo v bazo
+        .then(photo => {                   // 👈 Če je vse v redu, vrnemo spremenjeno sliko
+            return res.json(photo);
+        })
+        .catch(err => {                    // 👈 Če ob shranjevanju pride do napake vrnemo kodo 500
+            return res.status(500).json({
+                message: 'Error when updating photo.',
+                error: err
+            });
+        });
+    })
+    .catch(err => {                        // 👈 Če ob iskanju slike pride do napake vrnemo kodo 500
+        return res.status(500).json({
+            message: 'Error when getting photo',
+            error: err
+        });
+    });
+},
+```
+
+* **removeProfilePhoto** - odstrani profilno sliko uporabnika
+
+```js
+removeProfilePhoto: function (req, res) {
+    var id = req.params.id;                           // 👈 Iz zahteve pridobi id slike, ki jo želimo izbrisati
+
+    if(id !== process.env.DEFAULT_AVATAR_ID && id !== process.env.DEFAULT_RESTAURANT_PHOTO_ID) {
+                                                      // ☝️ Če uporabnik nima privzete profilne slike
+        PhotoModel.findOneAndDelete({ _id: id })      // 👈 Staro izbrišemo
+        .then(photo => {  
+            if (!photo) {                             // 👈 Če taka slika ne obstaja vrnemo kodo 404
+                return res.status(404).json({
+                    message: 'No such photo'
+                });
+            }
+            UserModel.findOneAndUpdate({ profilePhoto: id }, { profilePhoto: process.env.DEFAULT_AVATAR_ID }, { new: true })
+                                                      // ☝️ Uporabniku nastavimo privzeto profilno sliko
+            .then(() => {
+                return res.status(204).json();
+            })
+            .catch(err => {                           // ☝️ Če ob posodablanju uporabnika pride do napake vrnemo kodo 500
+                return res.status(500).json({
+                    message: "Error when updating user's profile photo after deletion",
+                    error: err
+                });
+            });
+        })
+        .catch(err => {                               // ☝️ Če ob brisanju slike pride do napake vrnemo kodo 500
+            return res.status(500).json({
+                message: 'Error when deleting the photo.',
+                error: err
+            });
+        })
+    }
+},
+```
+
+* **removeRestaurantPhoto** - odstrani sliko restavracije
+
+```js
+removeRestaurantPhoto: function (req, res) {
+    var id = req.params.id;                         // 👈 Iz zahteve pridobi id slike, ki jo želimo izbrisati
+
+    if(id !== process.env.DEFAULT_AVATAR_ID && id !== process.env.DEFAULT_RESTAURANT_PHOTO_ID) {
+                                                    // ☝️ Če uporabnik nima privzete profilne slike
+        PhotoModel.findOneAndDelete({ _id: id })    // 👈 Staro izbrišemo 
+        .then(photo => {
+            if (!photo) {                           // 👈 Če taka slika ne obstaja vrnemo kodo 404
+                return res.status(404).json({
+                    message: 'No such photo'
+                });
+            }
+
+            RestaurantModel.findOneAndUpdate({ photo: id }, { photo: process.env.DEFAULT_RESTAURANT_PHOTO_ID }, { new: true })
+                                                    // ☝️ Restavraciji nastavimo privzeto sliko
+            .then(() => {
+                return res.status(204).json();
+            })
+            .catch(err => {                         // 👈 Če ob posodablanju restavracije pride do napake vrnemo kodo 500
+                return res.status(500).json({
+                    message: "Error when updating restaurants's photo after deletion",
+                    error: err
+                });
+            });
+        })
+        .catch(err => {                             // 👈 Če ob brisanju slike pride do napake vrnemo kodo 500
+            return res.status(500).json({
+                message: 'Error when deleting the photo.',
+                error: err
+            });
+        })
+    }
+}
+```
 
 ---
 
+## Kot uporabnik želim oceniti restavracijo od 1-5 [[DD-55]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-55)
+
+Posodobimo datoteko **restaurantModel.js** tako, da dodamo lastnost **ratings**, ki predstavlja polje objektov.
+
+```js
+'ratings': {
+	type: [{
+		user: { type: mongoose.Schema.Types.ObjectId, ref: 'user', required: true }, 
+                                                        // ☝️ uporabnik - id uporabnika, ki je podal oceno
+		score: {                                // 👈 ocena - celo število med 1 in 5
+			type: Number, 
+			required: true,
+			min: 1, max: 5,
+			validate : {
+				validator : Number.isInteger,
+				message   : '{VALUE} is not an integer value'
+			}  
+		}
+	}],
+	required: true,
+	default : []                                    // 👈 privzeto prazno polje
+},
+```
+
+Dodamo pa tudi virtualno metodo **averageRating**, ki izračuna povprečno oceno restavracije.
+
+```js
+restaurantSchema.virtual('averageRating').get(function() {
+    if (this.ratings.length === 0) {
+        return 0;
+    }
+    
+    var avgScore = 0;
+    for(let rating of this.ratings) {
+        avgScore += rating.score;
+    }
+    avgScore /= this.ratings.length;
+    avgScore = Math.round(avgScore * 10) / 10; // Round to one decimal place
+    return avgScore;
+});
+```
+
+V datoteko **restaurantController.js** dodamo novo funkcijo **rate**, ki doda oceno restavraciji.
 
 
+```js
+rate: function (req, res) {
+    var id = req.params.id;                      // 👈 Iz zahteve pridobi id restavracije, ki jo želimo oceniti
+    var score = req.query.score;                 // 👈 Iz zahteve pridobi oceno
+
+    RestaurantModel.findOne({_id: id})           // 👈 Poišče dano restavracijo
+    .then(restaurant => {
+        if (!restaurant) {                       // 👈 Če taka restavracija ne obstaja vrne kodo 404
+            return res.status(404).json({
+                message: 'No such restaurant'
+            });
+        }
+
+        const ratingIndex = restaurant.ratings.findIndex(rating => rating.user.toString() === req.user._id);
+
+        if (ratingIndex !== -1) {                // 👈 Če je ta uporabnik že ocenil to restavracijo
+            restaurant.ratings[ratingIndex].score = Number(score);
+        } else {                                 // ☝️ Prepiše staro oceno
+            restaurant.ratings.push({            // 👈 Drugače doda novo oceno
+                user: req.user._id,
+                score: Number(score)
+            });
+        }
+        
+        restaurant.save()                        // 👈 posodobljeno restavracijo shranimo v bazo
+        .then(restaurant => {
+            return res.json(restaurant);         // 👈 Če je vse v redu vrnemo posodobljeno restavracijo
+        })
+        .catch(err => {                          // 👈 Če ob shranjevanju pride do napake vrnemo kodo 500
+            return res.status(500).json({
+                message: 'Error when rating restaurant.',
+                error: err
+            });
+        });
+    })
+    .catch(err => {                             // 👈 Če ob iskanju restavracije pride do napake vrnemo kodo 500
+        return res.status(500).json({
+            message: 'Error when getting restaurant',
+            error: err
+        });
+    });
+},
+```
+
+Posodobimo tudi datoteko **restaurantRoutes.js** tako, da dodamo novo pot za ocenjevanje.
+
+```js
+router.post('/:id/rate', JWTAuthenticate, restaurantController.rate);
+```
+
+---
+
+## Kot uporabnik želim restavracije filtrirati glede na ceno obroka ali oceno [[DD-54]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-54)
+
+V datoteki **restaurantController.js** posodobimo funkcijo **list**, tako da ji dodamo poizvedbeni parameter **sort**, ki določa vrstni red restavracij, ki jih funkcija vrne.
+
+```js
+list: function (req, res) {
+    var sort = {};
+    if(req.query.sortBy) {                   // 👈 Če poizvedba vključuje poizvedbeni parameter sortBy
+        if(req.query.sortBy === 'lowest-price-first') {
+            sort.mealSurcharge = 1;          // ☝️ Nastavi prioriteto restavracijam z nižjo ceno obroka
+        } else if (req.query.sortBy === 'highest-price-first') {
+            sort.mealSurcharge = -1;         // ☝️ Nastavi prioriteto restavracijam z višjo ceno obroka
+        }
+    }
+    RestaurantModel.find(filter)
+    .sort(sort)                              // 👈 Sortiraj glede na prioriteto
+    //...
+    .then(restaurants => {
+        if (req.query.sortBy === 'lowest-rated-first') {
+            restaurants.sort((a, b) => {     // ☝️ Daj prioriteto restavracijam z nižjo oceno
+                return a.averageRating - b.averageRating;
+        })} 
+        else if (req.query.sortBy === 'highest-rated-first') {
+            restaurants.sort((a, b) => {     // ☝️ Daj prioriteto restavracijam z višjo oceno
+                return b.averageRating - a.averageRating;
+            }
+        )}
+
+        return res.json(restaurants);
+    //...
+},
+```
+
+---
+
+## Kot uporabnik se želim prijaviti [[DD-52]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-52)
 
 
 
