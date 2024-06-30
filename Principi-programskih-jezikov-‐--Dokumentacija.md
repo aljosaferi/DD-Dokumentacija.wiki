@@ -134,18 +134,18 @@ enum class ContentSwitch {
 Definicije barv
 
 ```kotlin
-val gradientColorLighter = Color.White
-val gradientColorDarker = Color.White
-val neutralColorLight = Color(0xFFedf4f5)
-val backgroundGradientColorLighter = Color(0xFF83002A)
-val backgroundGradientColorDarker = Color(0xFF83002A)
-val textColorDark = Color.Black
-val textColor = Color(0xFF83002A)
-val elementGradientColorLighter = Color(0xFF83002A)
-val elementGradientColorDarker = Color(0xFF83002A)
-val innerElementsTextColorLighter = Color(0xFF30c3fe)
-val innerElementsTextColorDarker = Color(0xFF009ede)
-val errorColor = Color.Red
+val gradientColorLighter = Color.White // v preteklosti se uporabljal za elemente, ki so obkroženi s primarno barvo
+val gradientColorDarker = Color.White // v preteklosti temnejši del gradienta
+val neutralColorLight = Color(0xFFedf4f5) // za testiranje
+val backgroundGradientColorLighter = Color(0xFF83002A) // v preteklosti se uporabljal za elemente z gradientom
+val backgroundGradientColorDarker = Color(0xFF83002A) // v preteklosti se uporabljal za elemente z gradientom
+val textColorDark = Color.Black // za črn text (največ uporaben za testiranje)
+val textColor = Color(0xFF83002A) // uporaba znotraj vnosnih polj
+val elementGradientColorLighter = Color(0xFF83002A) // uporaba za elemente ali ozadja z gradientom
+val elementGradientColorDarker = Color(0xFF83002A) // uporaba za elemente ali ozadja z gradientom
+val innerElementsTextColorLighter = Color(0xFF30c3fe) // v preteklosti se je uporabljal za besedilne notranje elemente
+val innerElementsTextColorDarker = Color(0xFF009ede) // v preteklosti se je uporabljal za besedilne notranje elemente
+val errorColor = Color.Red // za testiranje
 ```
 
 Imamo pa še 2 paketa, ki ju tudi najdemo tukaj, to sta elements in tabs.
@@ -154,90 +154,489 @@ Znotraj tabs se nahajajo strani, na katere priletimo takrat, ko "tab" oz. vsebin
 
 **Users.kt**
 
-`Users.kt` je datoteka, ki vsebuje kodo za prikaz seznama uporabnikov v aplikaciji. Ta komponenta pridobi podatke o uporabnikih iz lokalne podatkovne baze preko HTTP zahtevka in jih prikaže v uporabniškem vmesniku.
+`Users.kt` je datoteka, ki vsebuje kodo za prikazovanje uporabnikov v aplikaciji. Ta komponenta omogoča prikaz seznama uporabnikov, ki so trenutno registrirani v aplikaciji.
 
-Funkcija `Users` je kompozitna funkcija, ki upravlja stanje nalaganja in prikazuje seznam uporabnikov.
+Funkcija `Users`
+
+Funkcija `Users` je kompozitna funkcija, ki ustvari pogled za prikazovanje uporabnikov. Ta funkcija ne sprejme nobenih argumentov, saj se podatki o uporabnikih pridobijo neposredno iz baze podatkov.
 
 ```kotlin
 @Composable
-fun Users() {
-val isLoading = remember { mutableStateOf(false) }
-val users = remember { mutableStateListOf<User>() }
-val client = OkHttpClient()
-
-var request = Request.Builder()
-    .url("http://localhost:3001/users")
-    .build()
-
-client.newCall(request).execute().use { response ->
-    if (!response.isSuccessful) throw IOException("Unexpected code $response")
-
-    println("=================================USERS=================================")
-    val responseBody = response.body!!.string()
-
-    val listType = object : TypeToken<List<Map<String, Any>>>() {}.type
-    val list: List<Map<String, Any>> = Gson().fromJson(responseBody, listType)
-    val stringList = list.map { Gson().toJson(it) }
-
-    stringList.forEach {
-        DatabaseJsonToClass.JsonToUser(it)
-    }
-
-    for (user in UserList.users) {
-        println(user.username)
-    }
-}
+fun Users()
 ```
 
-** V Scraper.kt **
+Prikazovanje uporabnikov
 
-... insert here ...
+Seznam uporabnikov se prikaže z uporabo funkcije `ShowUsers`, ki sprejme seznam uporabnikov kot argument. Ta funkcija prikaže vsakega uporabnika v ločeni vrstici, skupaj z njegovimi podrobnostmi.
 
-** Restaurants.kt **
+```kotlin
+ShowUsers(state = state, users = UserList.users, refresh = refresh)
+```
 
-... insert here ...
+Obvladovanje stanja
+
+Funkcija `Users` uporablja več stanj za obvladovanje različnih aspektov prikaza. To vključuje `isLoading` za sledenje, ali se podatki trenutno nalagajo, in `users` za shranjevanje trenutnega seznama uporabnikov.
+
+Barve in oblike
+
+`Users` uporablja različne barve in oblike za prikazovanje svojih elementov. Te vključujejo transparentno ozadje za glavno polje in različne odtenke sive za različne elemente uporabniškega vmesnika.
+
+**Scraper.kt**
+
+`Scraper.kt` je datoteka, ki vsebuje kodo za pridobivanje podatkov o restavracijah iz interneta. Ta komponenta omogoča pridobivanje novih restavracij in njihovo dodajanje v seznam restavracij v aplikaciji.
+
+## Funkcija `Scraper`
+
+Funkcija `Scraper` je kompozitna funkcija, ki ustvari pogled za pridobivanje restavracij. Ta funkcija sprejme seznam restavracij in stanje nalaganja kot argumente.
+
+```kotlin
+@Composable
+fun Scraper(restaurants: MutableList<Restaurant>, isLoading: MutableState<Boolean>)
+```
+
+Pridobivanje restavracij
+
+Pridobivanje restavracij se izvede z uporabo funkcije `ShowRestaurants`, ki sprejme seznam restavracij kot argument. Ta funkcija prikaže vsako restavracijo v ločeni vrstici, skupaj z njenimi podrobnostmi.
+
+```kotlin
+ShowRestaurants(state = state, restaurants = RestaurantList.restaurants, refresh = refresh)
+```
+
+Obvladovanje stanja
+
+Funkcija `Scraper` uporablja več stanj za obvladovanje različnih aspektov prikaza. To vključuje `isLoading` za sledenje, ali se podatki trenutno nalagajo, in `restaurants` za shranjevanje trenutnega seznama restavracij.
+
+Barve in oblike
+
+`Scraper` uporablja različne barve in oblike za prikazovanje svojih elementov. Te vključujejo transparentno ozadje za glavno polje in različne odtenke sive za različne elemente uporabniškega vmesnika.
+
+**Restaurants.kt**
+
+`Restaurants.kt` je datoteka, ki vsebuje kodo za prikazovanje restavracij v aplikaciji. Ta komponenta omogoča prikaz seznama restavracij, ki so trenutno shranjene v aplikaciji.
+
+Funkcija `Restaurants`
+
+Funkcija `Restaurants` je kompozitna funkcija, ki ustvari pogled za prikazovanje restavracij. Ta funkcija ne sprejme nobenih argumentov, saj se podatki o restavracijah pridobijo neposredno iz baze podatkov.
+
+```kotlin
+@Composable
+fun Restaurants(restaurants: MutableList<Restaurant>, isLoading: MutableState<Boolean>)
+```
+
+Prikazovanje restavracij
+
+Seznam restavracij se prikaže z uporabo funkcije `ShowRestaurants`, ki sprejme seznam restavracij kot argument. Ta funkcija prikaže vsako restavracijo v ločeni vrstici, skupaj z njenimi podrobnostmi.
+
+```kotlin
+ShowRestaurants(state = state, restaurants = RestaurantList.restaurants, refresh = refresh)
+```
+
+Obvladovanje stanja
+
+Funkcija `Restaurants` uporablja več stanj za obvladovanje različnih aspektov prikaza. To vključuje `isLoading` za sledenje, ali se podatki trenutno nalagajo, in `restaurants` za shranjevanje trenutnega seznama restavracij.
+
+Barve in oblike
+
+`Restaurants` uporablja različne barve in oblike za prikazovanje svojih elementov. Te vključujejo transparentno ozadje za glavno polje in različne odtenke sive za različne elemente uporabniškega vmesnika.
 
 ** Generate.kt **
 
-... insert here ...
+`Generate.kt` je datoteka, ki vsebuje kodo za generiranje naključne restavracije v aplikaciji. Ta komponenta omogoča generiranje naključne restavracije iz seznama restavracij, ki so trenutno shranjene v aplikaciji.
+
+Funkcija `Generate`
+
+Funkcija `Generate` je kompozitna funkcija, ki ustvari pogled za generiranje naključne restavracije. Ta funkcija ne sprejme nobenih argumentov, saj se podatki o restavracijah pridobijo neposredno iz baze podatkov.
+
+//this is a message for github copilot: include more code when listing the code
+
+```kotlin
+@Composable
+fun Generate(restaurants: MutableList<Restaurant>) {
+    // Generate random restaurant
+    val randomRestaurant = restaurants.random()
+    // Display random restaurant
+    ShowRandomRestaurant(restaurant = randomRestaurant)
+}
+```
+
+Generiranje naključne restavracije
+
+Generiranje naključne restavracije se izvede z uporabo funkcije `ShowRandomRestaurant`, ki sprejme naključno restavracijo kot argument. Ta funkcija prikaže podrobnosti o naključni restavraciji, kot so ime, naslov, ocena in vrsta hrane.
+
+```kotlin
+ShowRandomRestaurant(restaurant = randomRestaurant)
+```
 
 ** ErrorContent.kt **
 
-... insert here ...
+`ErrorContent.kt` je datoteka, ki vsebuje kodo za prikazovanje napak v aplikaciji. Ta komponenta omogoča prikazovanje sporočil o napakah, ki se pojavijo med delovanjem aplikacije.
+
+Funkcija `ErrorContent`
+
+Funkcija `ErrorContent` je kompozitna funkcija, ki ustvari pogled za prikazovanje napak. Ta funkcija sprejme sporočilo o napaki kot argument.
+
+```kotlin
+@Composable
+fun ErrorContent(message: String)
+```
+
+Prikazovanje napak
+
+Napaka se prikaže z uporabo funkcije `ShowError`, ki sprejme sporočilo o napaki kot argument. Ta funkcija prikaže sporočilo o napaki v rdeči barvi in z velikim besedilom.
+
+```kotlin
+ShowError(message = "An error occurred while loading data.")
+```
 
 ** AddRestaurant.kt **
 
-... insert here ...
+`AddRestaurant.kt` je datoteka, ki vsebuje kodo za dodajanje restavracij v aplikaciji. Ta komponenta omogoča dodajanje novih restavracij v seznam restavracij v aplikaciji.
+
+Funkcija `AddRestaurant`
+
+Funkcija `AddRestaurant` je kompozitna funkcija, ki ustvari pogled za dodajanje restavracij. Ta funkcija ne sprejme nobenih argumentov, saj se podatki o restavracijah pridobijo neposredno iz baze podatkov.
+
+```kotlin
+@Composable
+fun AddRestaurant()
+```
+
+Dodajanje restavracij
+
+Dodajanje restavracij se izvede z uporabo funkcije `AddRestaurantMenuItem`, ki sprejme seznam restavracij kot argument. Ta funkcija prikaže polje za vnos podatkov o restavraciji, kot so ime, naslov, ocena in vrsta hrane.
+
+```kotlin
+AddRestaurantMenuItem(state = state, restaurants = RestaurantList.restaurants, refresh = refresh)
+```
+
+Obvladovanje stanja
+
+Funkcija `AddRestaurant` uporablja več stanj za obvladovanje različnih aspektov prikaza. To vključuje `isLoading` za sledenje, ali se podatki trenutno nalagajo, in `restaurants` za shranjevanje trenutnega seznama restavracij.
 
 ** About.kt **
 
-... insert here ...
+`About.kt` je datoteka, ki vsebuje kodo za prikazovanje informacij o aplikaciji. Ta komponenta omogoča prikazovanje informacij o aplikaciji, kot so avtorji, verzija in licenca.
+
+Funkcija `About`
+
+Funkcija `About` je kompozitna funkcija, ki ustvari pogled za prikazovanje informacij o aplikaciji. Ta funkcija ne sprejme nobenih argumentov, saj se podatki o aplikaciji pridobijo neposredno iz baze podatkov.
+
+```kotlin
+@Composable
+fun About()
+```
+
+Prikazovanje informacij o aplikaciji
+
+Informacije o aplikaciji se prikažejo z uporabo funkcije `ShowAbout`, ki sprejme podatke o aplikaciji kot argument. Ta funkcija prikaže informacije o aplikaciji, kot so avtorji, verzija in licenca.
+
+```kotlin
+ShowAbout()
+```
 
 Znotraj elements se nahajajo elementi, ki se uporabljajo znotraj datotek v tabs paketu in kot ime pove so to elementi, kar pa ni razvidno iz imena je pa, da se jih večinoma večkrat uporabi ali pa se samo enkrat uporabi ampak iterira, seveda s par izjem, ki so samo enojen element. V paketu imamo datoteke AddRestaurantMenuItem.kt, MenuItem.kt, RestaurantItem.kt, ShowRestaurants.kt, ShowUsers.kt in User.kt.
 
 ** AddRestaurantMenuItem.kt **
 
-... insert here ...
+`AddRestaurantMenuItem.kt` je datoteka, ki vsebuje kodo za dodajanje novega elementa menija v restavracijo v aplikaciji. Ta komponenta omogoča uporabniku, da vnese podrobnosti o novem elementu menija in ga doda v meni restavracije.
+
+Funkcija `AddRestaurantMenuItem`
+
+Funkcija `AddRestaurantMenuItem` je kompozitna funkcija, ki ustvari pogled za dodajanje novega elementa menija. Ta funkcija sprejme objekt Menu, funkcijo `onUpdateMenu` in funkcijo `onDeleteMenu` kot argumente.
+
+```kotlin
+@Composable
+fun AddRestaurantMenuItem(
+    menu: Menu,
+    onUpdateMenu: (Menu) -> Unit,
+    onDeleteMenu: () -> Unit
+)
+```
+
+Argument `menu` je objekt `Menu`, ki se dodaja ali posodablja. Funkcija `onUpdateMenu` se pokliče, ko se podrobnosti elementa menija posodobijo. Funkcija `onDeleteMenu` se pokliče, ko se klikne gumb za brisanje.
+
+Izvleček in posodobitev lastnosti menija
+
+Funkcija `AddRestaurantMenuItem` uporablja spremenljivo stanje za hranjenje lastnosti elementa menija. Te lastnosti se posodobijo, ko se spremenijo ustrezna besedilna polja.
+
+```kotlin
+// Izvleček lastnosti menija
+var dish by remember { mutableStateOf(menu.dish) }
+var category by remember { mutableStateOf(menu.category) }
+var extras by remember { mutableStateOf(menu.extras.joinToString(", ")) }
+
+// Posodobitev lastnosti menija, ko se spremenijo besedilna polja
+DisposableEffect(menu) {
+    onDispose {
+        onUpdateMenu(menu.copy(dish = dish, category = category, extras = extras.split(", ").toMutableList()))
+    }
+}
+```
+
+Uporabniški vmesnik
+
+Funkcija `AddRestaurantMenuItem` uporablja postavitev `Column` in `Row` za razporeditev elementov uporabniškega vmesnika. Vključuje besedilna polja za ime jedi, kategorijo in dodatke ter gumb za brisanje elementa menija.
+
+```kotlin
+Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(210.dp)
+) {
+    // ... koda za elemente uporabniškega vmesnika ...
+}
+```
 
 ** MenuItem.kt **
 
-... insert here ...
+`MenuItem.kt` je datoteka, ki vsebuje kodo za prikazovanje in urejanje elementa menija v restavraciji v aplikaciji. Ta komponenta omogoča uporabniku, da ureja podrobnosti o elementu menija in ga posodobi ali izbriše.
+
+Funkcija `MenuItem`
+
+Funkcija `MenuItem` je kompozitna funkcija, ki ustvari pogled za element menija. Ta funkcija sprejme objekt `Menu`, funkcijo `onEditClick` in funkcijo `onDeleteClick` kot argumente.
+
+```kotlin
+@Composable
+fun MenuItem(
+    menu: Menu,
+    onEditClick: (Menu) -> Unit,
+    onDeleteClick: () -> Unit
+)
+```
+
+Argument `menu` je objekt `Menu`, ki se ureja ali briše. Funkcija `onEditClick` se pokliče, ko se podrobnosti elementa menija posodobijo. Funkcija `onDeleteClick` se pokliče, ko se klikne gumb za brisanje.
+
+Urejanje lastnosti menija
+
+Funkcija `MenuItem` uporablja spremenljivo stanje za hranjenje urejenih lastnosti elementa menija. Te lastnosti se posodobijo, ko se spremenijo ustrezna besedilna polja.
+
+```kotlin
+var editedMenuDish by remember { mutableStateOf(menu.dish.replace("\n", "")) }
+var editedMenuExtras by remember { mutableStateOf(menu.extras.joinToString(", ")) }
+var editedMenuCategory by remember { mutableStateOf(menu.category) }
+
+val editMenu = remember { mutableStateOf(false) }
+```
+
+Uporabniški vmesnik
+
+Funkcija `MenuItem` isto kot pri AddRestaurantMenuItem uporablja postavitev `Row` in `Column` za razporeditev elementov uporabniškega vmesnika. Vključuje besedilna polja za urejanje imena jedi, dodatkov in kategorije, gumb za urejanje, gumb za brisanje in gumb za potrditev urejanja.
+
+```kotlin
+if (!editMenu.value) {
+    // ... koda za prikazovanje polj ...
+} else {
+    // ... koda za urejanje polj ...
+}
+```
 
 ** RestaurantItem.kt **
 
-... insert here ...
+`RestaurantItem.kt` je datoteka, ki vsebuje kodo za prikazovanje in urejanje restavracije v aplikaciji. Ta komponenta omogoča uporabniku, da ureja podrobnosti o restavraciji in jo posodobi ali izbriše.
+
+Funkcija `RestaurantItem`
+
+Funkcija `RestaurantItem` je kompozitna funkcija, ki ustvari pogled za restavracijo. Ta funkcija sprejme objekt `Restaurant`, funkcijo `onEditClick` in funkcijo `onDeleteClick` kot argumente.
+
+```kotlin
+@Composable
+@Preview
+fun RestaurantItem(
+    refresh: MutableState<Boolean>,
+    restaurantsTemp: MutableList<Restaurant>,
+    restaurant: Restaurant,
+    onEditClick: (Restaurant) -> Unit,
+    onDeleteClick: () -> Unit
+)
+```
+
+Argument `restaurant` je objekt `Restaurant`, ki se ureja ali briše. Funkcija `onEditClick` se pokliče, ko se podrobnosti restavracije posodobijo. Funkcija `onDeleteClick` se pokliče, ko se klikne gumb za brisanje.
+
+Urejanje lastnosti restavracije
+
+Funkcija `RestaurantItem` uporablja spremenljivo stanje za hranjenje urejenih lastnosti restavracije. Te lastnosti se posodobijo, ko se spremenijo ustrezna besedilna polja.
+
+Uporabniški vmesnik
+
+Funkcija `RestaurantItem` se isto kot prej uporablja postavitev `Row` in `Column` za razporeditev elementov uporabniškega vmesnika. Vključuje besedilna polja za urejanje imena, naslova, celotne cene, zemljepisne dolžine, zemljepisne širine, plačilne cene, telefonske številke in delovnega časa restavracije, gumb za urejanje, gumb za brisanje in gumb za potrditev urejanja.
+
+if (!editRestaurant.value) {
+    // ... koda za prikazovanje polj ...
+} else {
+    // ... koda za urejanje polj ...
+}
 
 ** ShowRestaurants.kt **
 
-... insert here ...
+`ShowRestaurants.kt` je datoteka, ki vsebuje kodo za prikazovanje restavracij v aplikaciji. Ta komponenta omogoča uporabniku, da pregleda seznam restavracij.
+
+Funkcija `ShowRestaurants`
+
+Funkcija `ShowRestaurants` je kompozitna funkcija, ki ustvari pogled za prikazovanje restavracij. Ta funkcija sprejme stanje seznama, seznam restavracij, stanje osvežitve in boolean vrednost za prikaz samo pridobljenih restavracij kot argumente.
+
+```kotlin
+@Composable
+fun ShowRestaurants(
+    state: LazyListState,
+    restaurants: MutableList<Restaurant>,
+    refresh: MutableState<Boolean>,
+    showScrappedOnly: Boolean = false
+)
+```
+
+Argument `state` je stanje seznama restavracij. Argument `restaurants` je seznam restavracij, ki se prikažejo. Argument `refresh` je stanje osvežitve, ki določa, ali se seznam restavracij osveži. Argument `showScrappedOnly` je boolean vrednost, ki določa, ali se prikažejo samo pridobljene restavracije.
+
+Prikazovanje restavracij
+
+Funkcija `ShowRestaurants` uporablja `LazyColumn` za prikazovanje restavracij. Vsaka restavracija se prikaže kot element `RestaurantItem`.
+
+```kotlin
+LazyColumn(
+    Modifier
+        .fillMaxSize()
+        .padding(end = 12.dp),
+
+    state
+) {
+    items(displayedRestaurants)  { restaurant ->
+        RestaurantItem(
+            refresh = refresh,
+            restaurantsTemp = restaurants,
+            restaurant = restaurant,
+            onEditClick = { editedRestaurant ->
+                // Find and update the edited restaurant
+                val index = restaurants.indexOf(restaurant)
+                if (index != -1) {
+                    restaurants[index] = editedRestaurant
+
+                    refresh.value = !refresh.value
+                }
+            },
+            onDeleteClick = {
+                restaurants.remove(restaurant)
+
+                refresh.value = !refresh.value
+            }
+        )
+    }
+}
+```
+
+Vsaka restavracija se prikaže kot `RestaurantItem`, ki omogoča urejanje in brisanje restavracije. Ko se restavracija uredi ali izbriše, se seznam restavracij osveži.
 
 ** ShowUsers.kt **
 
-... insert here ...
+`ShowUsers.kt` je datoteka, ki vsebuje kodo za prikazovanje uporabnikov v aplikaciji. Ta komponenta omogoča uporabniku, da pregleda seznam uporabnikov.
+
+Funkcija `ShowUsers`
+
+Funkcija `ShowUsers` je kompozitna funkcija, ki ustvari pogled za prikazovanje uporabnikov. Ta funkcija sprejme stanje seznama, seznam uporabnikov in stanje osvežitve kot argumente.
+
+```kotlin
+@Composable
+fun ShowUsers(
+    state: LazyListState,
+    users: MutableList<User>,
+    refresh: MutableState<Boolean>
+)
+```
+
+Argument `state` je stanje seznama uporabnikov. Argument `users` je seznam uporabnikov, ki se prikažejo. Argument `refresh` je stanje osvežitve, ki določa, ali se seznam uporabnikov osveži.
+
+Prikazovanje uporabnikov
+
+Funkcija `ShowUsers` uporablja `LazyColumn` za prikazovanje uporabnikov. Vsak uporabnik se prikaže kot element `User`.
+
+```kotlin
+LazyColumn(
+    Modifier
+        .fillMaxSize()
+        .padding(end = 12.dp),
+    state
+) {
+    items(
+        items = users
+    )  { user ->
+        User(
+            refresh = refresh,
+            usersTemp = users,
+            user = user,
+            onDeleteClick = {
+                users.remove(user)
+                refresh.value = !refresh.value
+            }
+        )
+    }
+}
+```
+
+Vsak uporabnik se prikaže kot `User`, ki omogoča brisanje uporabnika. Ko se uporabnik izbriše, se seznam uporabnikov osveži.
 
 ** User.kt **
 
-... insert here ...
+`User.kt` je datoteka, ki vsebuje kodo za prikazovanje in urejanje uporabnika v aplikaciji. Ta komponenta omogoča uporabniku, da ureja podrobnosti o uporabniku in ga izbriše.
+
+Funkcija `User`
+
+Funkcija `User` je kompozitna funkcija, ki ustvari pogled za uporabnika. Ta funkcija sprejme objekt `User` in funkcijo `onDeleteClick` kot argumente.
+
+```kotlin
+@Composable
+@Preview
+fun User(
+    refresh: MutableState<Boolean>,
+    restaurantsTemp: MutableList<User>,
+    user: User,
+    onDeleteClick: () -> Unit
+)
+```
+
+Argument `user` je objekt `User`, ki se izbriše. Funkcija `onDeleteClick` se pokliče, ko se klikne gumb za brisanje.
+
+Prikazovanje podrobnosti uporabnika
+
+Funkcija `User` isto kot pri prvih par primerih uporablja postavitev `Row` in `Column` za razporeditev elementov uporabniškega vmesnika. Vključuje besedilna polja za prikaz uporabniškega imena, imena, priimka, e-pošte in tipa uporabnika, ter gumb za brisanje.
+
+```kotlin
+Row(
+    modifier = Modifier.fillMaxWidth()
+) {
+    // Display user fields
+    Column(
+        modifier = Modifier
+            .weight(10f)
+            .padding(16.dp)
+    ) {
+        Text(
+            text = user.username,
+            color = textColor,
+            style = TextStyle(
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+        )
+        // ... more fields ...
+    }
+    // Delete button
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .align(Alignment.CenterVertically)
+            .padding(0.dp, 0.dp, 16.dp, 0.dp)
+    ) {
+        IconButton(onClick = { onDeleteClick(); RemoveFromDatabase.removeUser(user)}) {
+            Icon(
+                imageVector = Icons.Default.Delete,
+                contentDescription = null,
+                tint = textColor
+            )
+        }
+    }
+    // ... more buttons ...
+}
+```
 
 Imamo še zadnji paket, ki se nahaja izven elements paketa. Util paket je sestavljen iz "utility" oz. uporabnostnih datotek. To so objekti, ki vsebujejo ... insert here .... Znotraj nje najdemo datoteke CalculateUtil, DatabaseJsonToClass, GenerateUtil, HyperlinkUtil, PushToDatabase.kt (edina datoteka, ki ni objekt), RemoveFromDatabase in ValidityUtil. Kot iz imen že razberemo so datoteke tudi uporabljene za scraper, zato ta koda tukaj ne bo razložena.
 
