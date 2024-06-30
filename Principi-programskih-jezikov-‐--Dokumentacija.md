@@ -43,6 +43,7 @@ Takoj znotraj njega najdemo datoteke NavBar.kt, ContentSwitcher.kt, ContentSwitc
 NavBar.kt je datoteka, ki vsebuje kodo za navigacijsko vrstico v aplikaciji. Navigacijska vrstica omogoča uporabniku, da preklaplja med različnimi deli aplikacije.  
 Funkcija NavBar
 Funkcija NavBar je kompozitna funkcija, ki ustvari navigacijsko vrstico. Ta funkcija sprejme več lambda funkcij kot argumente, ki se izvedejo, ko uporabnik klikne na določen del navigacijske vrstice.
+`
 @Composable
 fun NavBar(
     onClickAddRestaurant: () -> Unit,
@@ -51,7 +52,7 @@ fun NavBar(
     onClickGenerate: () -> Unit,
     onClickAbout: () -> Unit,
     onClickUsers: () -> Unit
-)
+)`
 Vsaka lambda funkcija predstavlja dejanje, ki se izvede, ko uporabnik klikne na določen del navigacijske vrstice. Na primer, onClickAddRestaurant se izvede, ko uporabnik klikne na del navigacijske vrstice za dodajanje restavracij.  
 Struktura NavBar
 NavBar je sestavljen iz več vrstic (Row), ki predstavljajo posamezne dele navigacijske vrstice. Vsaka vrstica vsebuje ikono in besedilo, ki opisuje, kaj ta del navigacijske vrstice počne.  Vsaka vrstica je tudi klikabilna (clickable), kar pomeni, da se ob kliku na to vrstico izvede določena funkcija.  
