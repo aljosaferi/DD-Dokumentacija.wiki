@@ -1597,6 +1597,87 @@ if (existingUser) {                  // 👈 Če tak uporabnik obstaja, vrnemo n
 
 # Spletni Vmesnik
 
+## Generiranje REACT frontenda [[DD-157]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-157)
+
+React frontend (ki uporablja typescript) ustvarimo z ukazom `npx create-react-app frontend --template typescript`.
+
+Dobimo direktorij **frontend**, ki med drugim vsebuje direktorij **src** v katerega dodajamo komponente.
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/1ad66deb-2d5c-4de0-8bf3-5984560b1320)
+
+Glavni del aplikacije predstavlja komponenta **App.tsx**.
+
+Podobno kot na zalednem delu, imamo tudi tukaj datoteko **package.json**, ki predstavlja odvisnosti projekta.
+
+```json
+{
+  "name": "frontend",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-scripts": "5.0.1",
+    "sass": "^1.77.2",
+    "typescript": "^4.9.5",
+    "web-vitals": "^2.1.4"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+}
+```
+
+---
+
+## Ustvari landing page [[DD-172]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-172)
+
+V direktorij **src** dodamo direktorij **pages**, v katerem bodo shranjene komponente, ki predstavljajo različne strani aplikacije.
+
+Vanj dodamo direktorij **LandingPage**, ki vsebuje datoteki **LandingPage.tsx** (komponenta) in **LandingPage.module.sccs** (stili).
+
+```js
+function LandingPage() {
+return (
+        <div className={styles['container']}>
+            <section className={styles['first']}>
+                <div className={styles['logo-text']}>
+                    <Reveal direction='left'>
+                        <h1>Študentska</h1>
+                    </Reveal>
+                    <Reveal direction='left' delay={0.3}>
+                        <h1 className={styles["second-header"]}>Prehrana</h1>
+                    </Reveal>
+                </div>
+                <div className={styles['image-container']}>
+                    <Reveal direction='right' delay={0.15}>
+                        <img src="/images/salad-bowl.png" alt="Skleda"/>
+                    </Reveal>
+                </div>
+                <div className={styles['wave']}>
+                    <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                        <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19- 
+                        17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" 
+                        className={styles["shape-fill"]}/>
+                    </svg>
+                </div>
+            </section>
+            <section className={styles['news']}>
+                <Reveal direction='left' duration={0.6} delay={0.2}>
+                    <h1>Novice</h1>
+                </Reveal>
+                {/* <Reveal direction='left' duration={0.6} delay={0.4}> */}
+                    <Carousel slides={[<NewsCard/>, <NewsCard/>, <NewsCard/>, <NewsCard/>, <NewsCard/>, <NewsCard/>]} options={OPTIONS} />
+            </section>
+        </div>
+    )
+}
+``` 
+
+
 
 
 
