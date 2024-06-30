@@ -323,3 +323,5 @@ if __name__ == '__main__':
 * `os.system` ukazi najprej ustavijo trenutne docker slike, jih izbrišejo, iz Docker Hub potegnejo nove in jih zaženejo, če se vse pravilno zažene vrnemo 
 `return 'Webhook received successfully', 200`
 * `app.run(host='0.0.0.0', port=5000)` zažene Flask aplikacijo na vratih 5000
+
+Aplikacijo v terminalnem oknu zaženemo z ukazom `python3 app.py`
