@@ -644,8 +644,6 @@ Imamo še zadnji paket, ki se nahaja izven elements paketa. Util paket je sestav
 
 `CalculateUtil.kt` je datoteka, ki vsebuje pomožno funkcijo za izračun višine. Ta funkcija se uporablja za dinamično prilagajanje višine elementov v uporabniškem vmesniku glede na število elementov, ki jih je treba prikazati.
 
-Funkcija `calculateHeight`
-
 Funkcija `calculateHeight` sprejme dva celoštevilska argumenta, `size` in `multiplyBy`, in vrne njun produkt.
 
 ```kotlin
@@ -660,15 +658,11 @@ Argument `size` predstavlja število elementov, ki jih je treba prikazati, argum
 
 `GenerateUtil.kt` je datoteka, ki vsebuje pomožne funkcije za generiranje naključnih restavracij, delovnih časov, telefonskih številk in menijev.
 
-Funkcija `generateRandomRestaurants`
-
 Funkcija `generateRandomRestaurants` generira seznam naključnih restavracij. Vsaka restavracija ima naključno ime, naslov, ceno, telefonsko številko, delovni čas, zemljepisno širino in dolžino ter seznam menijev.
 
 ```kotlin
 fun generateRandomRestaurants(count: Int, menuPerRestaurant: Int, minPrice: Float, maxPrice: Float, latitude: Double, longitude: Double, radius: Double): List<Restaurant>
 ```
-
-Funkcija `generateRandomWorkingTimes`
 
 Funkcija `generateRandomWorkingTimes` generira seznam naključnih delovnih časov za vsak dan v tednu.
 
@@ -676,23 +670,17 @@ Funkcija `generateRandomWorkingTimes` generira seznam naključnih delovnih časo
 fun generateRandomWorkingTimes(): List<WorkingTime>
 ```
 
-Funkcija `generateRandomTime`
-
 Funkcija `generateRandomTime` generira naključen čas v formatu `HH:mm`.
 
 ```kotlin
 fun generateRandomTime(): String
 ```
 
-Funkcija `generateRandomSlovenianPhoneNumber`
-
 Funkcija `generateRandomSlovenianPhoneNumber` generira naključno slovensko telefonsko številko.
 
 ```kotlin
 fun generateRandomSlovenianPhoneNumber(): String
 ```
-
-Funkcija `generateRandomMenus`
 
 Funkcija `generateRandomMenus` generira seznam naključnih menijev za vsako restavracijo.
 
@@ -708,8 +696,6 @@ fun generateRandomMenus(count: Int): List<Menu>
 
 ValidityUtil.kt je datoteka, ki vsebuje pomožne funkcije za preverjanje veljavnosti telefonskih številk in delovnih ur.
 
-Funkcija `isValidPhoneNumber`
-
 Funkcija `isValidPhoneNumber` preverja, ali je dana telefonska številka veljavna. Ta funkcija sprejme telefonsko številko kot niz in vrne `true`, če je telefonska številka veljavna, in `false`, če ni.
 
 ```kotlin
@@ -717,8 +703,6 @@ fun isValidPhoneNumber(phoneNumber: String): Boolean
 ```
 
 Telefonska številka je veljavna, če ustreza določenemu regularnemu izrazu. Ta regularni izraz ustreza formatom telefonskih številk, ki se uporabljajo v Sloveniji.
-
-Funkcija `isValidWorkingHours`
 
 Funkcija `isValidWorkingHours` preverja, ali so dane delovne ure veljavne. Ta funkcija sprejme delovne ure kot niz in vrne `true`, če so delovne ure veljavne, in `false`, če niso.
 
