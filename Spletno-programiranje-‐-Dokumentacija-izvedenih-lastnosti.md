@@ -1676,6 +1676,421 @@ return (
     )
 }
 ``` 
+Stran sestavlja napis **Študentska prehrana** in slika solatne sklede, ki kadar je širina ekrana manj kot 650px izgine.
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/034ade09-18bd-4c3b-9787-a68e046c0f5b)
+
+Če se pomaknemo po strani dol, vidimo sekcijo **Novice**, kjer so prikazane vse novice, ki so jih objavili administratorji.
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/0570bf18-3217-4b6c-90bf-540c4560cfeb)
+
+---
+
+## Kot uporabnik se želim po strani premikati s pomočjo navigacijske vrstice [[DD-158]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-158)
+
+V direktorij **components** dodamo direktorij **Navbar**, ki vsebuje datoteki **Navbar.tsx** (komponenta) in **Navbar.module.sccs** (stili).
+
+Komponenta je sestavljena iz glavnega dela z razredom **navbar**. Na levi strani imamo **logo strani** in **napis** "Študentska Prehrana". Na sredini navigacijske vrstice imamo gumbe **Domov**, **Restavracije** in **Zemljevid**, ki omogočajo navigacijo po strani. Na desni strani pa najdemo gumb prijava. Kadar je uporabnik prijavljen pa na njegovem mestu vidimo sliko uporabnika in njegovo uporabniško ime. Ob kliku na ime (ali sliko) se pomaknemo na profil uporabnika.
+
+```js
+<nav className={styles['navbar']}>
+    <div className={styles['left']}>
+        <div className={styles['logo-link']}>
+            <Link to="/">
+                <div className={styles['logo']}>
+                    <img className={styles['logo-image']} src="/images/salad-white.png" alt="logo"/>    
+                    <div className={styles['logo-text']}>
+                        <h1>Študentska</h1>
+                        <h1>prehrana</h1>
+                    </div>
+                </div>
+            </Link>
+        </div>
+    </div>
+    <ul className={styles['nav-buttons']}>
+        <NavLink 
+            to="/" 
+            className={({ isActive }) => isActive ? styles['active'] : ''}
+        >
+            <li>
+                <h2>
+                    <i className="fa-solid fa-house"/>
+                    <span className={styles['nav-text']}>Domov</span>
+                </h2>
+            </li>
+        </NavLink>
+        <NavLink 
+            to="/restaurants" 
+            className={({ isActive }) => isActive ? styles['active'] : ''}
+        >
+            <li>
+                <h2>
+                    <i className="fa-solid fa-utensils"/>
+                    <span className={styles['nav-text']}>Restavracije</span>
+                </h2>
+            </li>
+        </NavLink>
+        <NavLink 
+            to="/map" 
+            className={({ isActive }) => isActive ? styles['active'] : ''}
+        >
+            <li>
+                <h2>
+                    <i className="fa-solid fa-map-location-dot"/>
+                    <span className={styles['nav-text']}>Zemljevid</span>
+                </h2>
+            </li>
+        </NavLink>
+    </ul>
+    <div className={styles['user']}>
+        {userContext.user ?
+            <div className={styles['user-profile']}>
+                <div className={styles['image-username']} onClick={() => navigate('/myProfile')}>
+                    <img src={`http://${process.env.REACT_APP_URL}:3001${userContext.user.profilePhoto.imagePath}`} alt="Avatar"/>
+                    <h2>{userContext.user.username}</h2>
+                </div>
+                <motion.div
+                    whileHover={{scale: 1.05}}
+                    whileTap={{ scale: 0.9 }}
+                    className={styles['logout-container-top']}
+                    onClick={() => {userContext.setUserContext(null); navigate('/')}}
+                >
+                    <i className="fa-solid fa-right-from-bracket"/>
+                </motion.div>    
+            </div>
+        :
+            <Button type="secondary" onClick={openAuthenticate}>Prijava</Button>
+        }
+    </div>
+</nav>
+```
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/f950b22f-2de7-49c0-883b-44333144e2b2)
+
+Ko ekran doseže širino 650px ali manj, gumbi za navigacijo izginejo in se v desnem kotu pojavi gumb, ki odpre stransko navigacijsko vrstico. Tukaj se postavitev vrstice obrne iz vrstice v stolpec.
+
+```js
+<div className={styles['mobile-top-buffer']}>
+    <img className={styles['mobile-logo-image']} src="/images/salad.png" alt="logo"/>
+</div>
+<div className={styles['mobile-buttons']}>
+    <div className={styles['mobile-top']}>
+        <ul className={styles['top']}>
+            <NavLink 
+                to="/" 
+                className={({ isActive }) => isActive ? styles['active'] : ''}
+                onClick={closeMenu}
+            >
+                <li>
+                    <h2>
+                    <i className="fa-solid fa-house"/>
+                    <span className={styles['mobile-nav-text']}>Domov</span>
+                    </h2>
+                </li>
+            </NavLink>
+            <NavLink 
+                to="/restaurants" 
+                className={({ isActive }) => isActive ? styles['active'] : ''}
+                onClick={closeMenu}
+            >
+                <li>
+                    <h2>
+                    <i className="fa-solid fa-utensils"/>
+                    <span className={styles['mobile-nav-text']}>Restavracije</span>
+                    </h2>
+                </li>
+            </NavLink>
+            <NavLink 
+                to="/map" 
+                className={({ isActive }) => isActive ? styles['active'] : ''}
+                onClick={closeMenu}
+            >
+                <li>
+                    <h2>
+                    <i className="fa-solid fa-map-location-dot"/>
+                    <span className={styles['mobile-nav-text']}>Zemljevid</span>
+                    </h2>
+                </li>
+            </NavLink>
+        </ul>
+    </div>
+    <div className={styles['bottom']}>
+        {userContext.user ?
+            <div className={styles['user-profile']}>
+                <div className={styles['username-photo']} onClick={() => {navigate('/myProfile'); closeMenu();}}>
+                    <img src={`http://${process.env.REACT_APP_URL}:3001${userContext.user.profilePhoto.imagePath}`} alt="Avatar"/>
+                    <h2>{userContext.user.username}</h2>    
+                </div>
+                <motion.div
+                    whileHover={{scale: 1.05}}
+                    whileTap={{ scale: 0.9 }}
+                    className={styles['logout-container']}
+                    onClick={() => {userContext.setUserContext(null); ; navigate('/'); }}
+                >
+                    <i className="fa-solid fa-right-from-bracket"/>
+                </motion.div>
+            </div>
+        :
+        <Link to="/login" onClick={closeMenu}>
+            <Button type="primary" width={"200px"} onClick={openAuthenticate}>Prijava</Button>
+        </Link>
+        }
+    </div>
+</div>
+```
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/9b32ed95-d3c9-4211-931f-7db809814dd7)
+
+---
+
+## Kot uporabnik želim videti seznam restavracij [[DD-173]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-173)
+
+V direktorij **pages** dodamo direktorij **Restaurants**, ki vsebuje datoteki **Restaurants.tsx** (komponenta) in **Restaurants.module.sccs** (stili).
+
+Komponenta je sestavljena iz iskalne vrstice in stolpca, ki vsebuje restavracije. Ko vpišemo ime restavracije se ta pridobi iz spletne storitve s pomočjo useEffect kljuke.
+
+```js
+useEffect(() => {
+    let params = {};
+    if (sortBy) {
+        params = {
+            ...params,
+            sortBy: sortBy
+        };
+    }
+    if (searchBy) {
+        params = {
+            ...params,
+            name: searchBy
+        };
+    }
+    getApiCall(`http://${process.env.REACT_APP_URL}:3001/restaurants`, params)
+    .then(data =>  { setRetaurants(data)})
+    .catch(error => console.log(error))
+}, [sortBy, searchBy]);
+```
+
+Za vsako restavracijo v polju restavracij, ki ga dobimo iz storitve, prikažemo komponento **RestaurantCard**, ki ji podamo **lastnost** (prop) - dano restavracijo
+
+```js
+<div className={styles['container']}>
+    <div className={styles['search-bar']}>
+        <input 
+            type='text' 
+            placeholder='Išči po imenu'
+            onKeyUp={(event) => {
+                debouncedSetSearchBy(event.currentTarget.value);
+        }}/>
+    </div>
+    <div className={styles['main-content']}>
+        <div className={styles['restaurants']}>
+            {restaurants && restaurants.map((restaurant, index) => (
+                 <RestaurantCard restaurant={restaurant} key={restaurant.id}/>
+            ))}
+        </div>
+    </div>
+</div>
+```
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/d2d1fcd2-d30e-4aa8-b46b-c832910d3fbf)
+
+Komponenta **RestaurantCard.tsx** vsebuje **sliko restavracije** na levi strani. Na desni strani imamo **ime restavracije**, **ceno obroka** in **oceno**. Ko se z miško premaknemo na komponento se slika pribljiža. Ob kliku na komponento se pomaknemo na stran restavracije, kjer najdemo še ostale podatke o njej. Če restavracija ni ocenjena, so zvezdice, ki oceno prikazujejo obarvane sivo, v nasprotnem primeru, pa s temno rdečo barvo. Če miško postavimo preko zvezdic, se pokaže ocena v obliki številke.
+
+```js
+<div className={styles['container']} onClick={() => navigate(`/restaurant/${restaurant.id}`)}>
+    <div className={styles['image-container']}>
+        <img src={`http://${process.env.REACT_APP_URL}:3001${restaurant.photo.imagePath}`} alt="Restavracija"/>
+    </div>
+    <div className={styles['other']}>
+        <div className={styles['text-container']}>
+            <div className={styles['name']}>
+                <h1>{restaurant.name}</h1>
+            </div>
+            <div className={styles['meal-price']}>
+                cena obroka: {restaurant.mealPrice} €
+            </div>
+            <div className={styles['meal-surcharge']}>
+                doplačilo: {restaurant.mealSurcharge} €
+            </div>
+        </div>
+        <div className={styles['bottom']}>
+            <div className={styles['stars-container']} style={{ '--partial-percentage': `${(restaurant.averageRating % 1 * 100)}%` } as 
+            React.CSSProperties}>
+                {Array.from({ length: 5 }).map((_, index) => (
+                    <div key={index}>
+                        {restaurant.averageRating === 0 ?
+                            <i className='fa-solid fa-star'/>
+                        :
+                            <i
+                                className={`fa-solid fa-star ${restaurant.averageRating >= (index + 1) ? styles['checked'] : ( (((index + 1) - 
+                                restaurant.averageRating) >= 1 ) ? styles['un-checked'] : styles['partialy-checked'] )}`}
+                            />
+                        }
+                    </div>
+                ))}
+                <span className={styles['tooltip-text']}>
+                    {restaurant.ratings.length === 0 ?
+                        'Neocenjeno'
+                    :
+                        <>{restaurant.averageRating.toFixed(1)}<i className='fa-solid fa-star'/></>
+                    }
+                </span>
+            </div>
+            <div>
+                {restaurant.ratings.length === 0 ?
+                        null
+                    :
+                    <div className={styles['rating-count']}>
+                        {restaurant.ratings.length}x
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/5c16dfe8-7e4a-4b08-94c4-f854eaa27f35)
+
+---
+
+## Kot uporabnik želim videti podrobne podatke o restavraciji [[DD-174]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-174)
+
+V direktorij **pages** dodamo direktorij **Restaurant**, ki vsebuje datoteki **Restaurant.tsx** (komponenta) in **Restaurant.module.sccs** (stili).
+
+Komponenta je sestavljena iz iskalne vrstice in stolpca, ki vsebuje restavracije. Ob nalaganju komponente se podatki o restavraciji pridobijo iz spletne storitve s pomočjo useEffect kljuke.
+
+```js
+useEffect(() => {
+    getApiCall(`http://${process.env.REACT_APP_URL}:3001/restaurants/${id}`)
+    .then(data => {
+        const userRating = data.ratings.find(rating => rating.user === userContext.user?.id);
+        if (userRating) {
+            setMyRating(userRating.score);
+        }
+        setRestaurant(data);
+    })
+    .catch(error => console.log(error))
+}, [triggerEffect]);
+```
+
+Komponenta **Restaurant.tsx** vsebuje **sliko restavracije** na levi zgornji strani. Na desno od slike imamo **ime restavracije**, **naslov**. Pod njima je **povprečna ocena restavracije** prikazana z zvezdicami. Pod sliko je izpisan delovni čas desno pa najdemo **menije**. Pod delovnim časom je statistika ocen, kje lahko vidimo, koliko uporabnikov je ocenilo restavracijo z določeno oceno (1-5). Če je uporabnik, prijavljen lahko, restavracijo tudi oceni.
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/ef16c31b-930e-44e6-b9f7-1bf6d47bff41)
+
+---
+
+## Kot uporabnik želim restavracije filtrirati, glede na ceno obroka ali oceno [[DD-201]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-201)
+
+Komponento **Restaurants.jsx** posodobimo tako, da dodamo na desno od stolpca z restavracijami okno, ki vsebuje 4 gumbe: **Najcenejše najprej**, **Najdražje najprej**, **Najboljša ocena najprej**, **Najslabša ocena najprej**. Ob spremembi stanja teh gumbov se na spletno storitev pošlje nova zahteva, ki vsebuje poizvedbeni parameter **sortBy**. Ko se pridobi odgovor, se komponenta ponovno naloži.
+
+```js
+<div className={styles['filter-container']}>
+    <div className={styles['filters']}>
+        <h2>Sortiraj:</h2>
+        <div>
+            Najcenejše najprej:
+            <div className={styles['switch-container']}>
+                <label className={styles['switch']}>
+                    <input 
+                        type="checkbox" 
+                        checked={sortBy === 'lowest-price-first'}
+                        onChange={(e) => { e.target.checked ? setSortBy('lowest-price-first') : setSortBy(null)}} 
+                    />
+                    <span className={`${styles['slider']} ${styles['round']}`}/>
+                </label>
+            </div>
+        </div>
+        <div>
+            Najdražje najprej:
+            <div className={styles['switch-container']}>
+                <label className={styles['switch']}>
+                    <input 
+                        type="checkbox" 
+                        checked={sortBy === 'highest-price-first'}
+                        onChange={(e) => { e.target.checked ? setSortBy('highest-price-first') : setSortBy(null)}} 
+                    />
+                    <span className={`${styles['slider']} ${styles['round']}`}/>
+                </label>
+            </div>
+        </div>
+        <div>
+            Najboljša ocena najprej:
+            <div className={styles['switch-container']}>
+                <label className={styles['switch']}>
+                    <input 
+                        type="checkbox" 
+                        checked={sortBy === 'highest-rated-first'}
+                        onChange={(e) => { e.target.checked ? setSortBy('highest-rated-first') : setSortBy(null)}} 
+                    />
+                    <span className={`${styles['slider']} ${styles['round']}`}/>
+                </label>
+            </div>
+        </div>
+        <div>
+            Najslabša ocena najprej:
+            <div className={styles['switch-container']}>
+                <label className={styles['switch']}>
+                    <input 
+                        type="checkbox" 
+                        checked={sortBy === 'lowest-rated-first'}
+                        onChange={(e) => { e.target.checked ? setSortBy('lowest-rated-first') : setSortBy(null)}} 
+                    />
+                    <span className={`${styles['slider']} ${styles['round']}`}/>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/76a39a50-a83f-4607-a53a-a8f139697ebd)
+
+---
+
+## Kot lastnik restavracije si želim dodati svojo restavracijo [[DD-233]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-233)
+
+V direktorij **pages** dodamo direktorij **AddRestaurant**, ki vsebuje datoteki **AddRestaurant.tsx** (komponenta) in **AddRestaurant.module.sccs** (stili).
+
+Komponenta je sestavljena iz polja za **ime restavracije**, **naslov**, **ceno obroka**, **doplačilo** in polj za **delovni čaš**. Ob pritisku na gumb dodaj restavracijo, se na zaledni del pošlje post zahteva, ki restavracijo doda v bazo. Če je dodajanje restavracije neuspešno, se izpiše opozorilo v nasprotnem primeru, pa nas preusmeri na stran nove restavracije.
+
+```js
+async function PostRestaurant(e){
+    e.preventDefault();
+
+    const restaurant = {
+        name: name,
+        address: address,
+        mealPrice: mealPrice,
+        mealSurcharge: surchargePrice,
+        workingHours: timeSlots
+    }
+
+    try {
+
+        const data = await postApiCall(`http://${process.env.REACT_APP_URL}:3001/restaurants`, restaurant)
+
+        if(data._id !== undefined){
+            navigate('/restaurant/' + data._id)
+        } else {
+            setName("");
+            setAddress("");
+            setMealPrice(0);
+            setSurchargePrice(0);
+            setError("Nekje je prišlo do napake");
+        }
+    } catch (error) {
+        if (axios.isAxiosError(error)) {
+            setError("Nekje je prišlo do napake");
+        }
+    }
+}
+```
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/c56e72ec-9fb5-48ef-ba63-18570d27b1c5)
+
+
+
 
 
 
