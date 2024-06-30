@@ -642,16 +642,88 @@ Imamo še zadnji paket, ki se nahaja izven elements paketa. Util paket je sestav
 
 ** CalculateUtil **
 
-... insert here ...
+`CalculateUtil.kt` je datoteka, ki vsebuje pomožno funkcijo za izračun višine. Ta funkcija se uporablja za dinamično prilagajanje višine elementov v uporabniškem vmesniku glede na število elementov, ki jih je treba prikazati.
+
+Funkcija `calculateHeight`
+
+Funkcija `calculateHeight` sprejme dva celoštevilska argumenta, `size` in `multiplyBy`, in vrne njun produkt.
+
+```kotlin
+fun calculateHeight(size: Int, multiplyBy: Int): Int {
+    return size * multiplyBy
+}
+```
+
+Argument `size` predstavlja število elementov, ki jih je treba prikazati, argument `multiplyBy` pa predstavlja višino posameznega elementa. Produkt teh dveh argumentov je skupna višina vseh elementov.
 
 ** GenerateUtil **
 
-... insert here ...
+`GenerateUtil.kt` je datoteka, ki vsebuje pomožne funkcije za generiranje naključnih restavracij, delovnih časov, telefonskih številk in menijev.
+
+Funkcija `generateRandomRestaurants`
+
+Funkcija `generateRandomRestaurants` generira seznam naključnih restavracij. Vsaka restavracija ima naključno ime, naslov, ceno, telefonsko številko, delovni čas, zemljepisno širino in dolžino ter seznam menijev.
+
+```kotlin
+fun generateRandomRestaurants(count: Int, menuPerRestaurant: Int, minPrice: Float, maxPrice: Float, latitude: Double, longitude: Double, radius: Double): List<Restaurant>
+```
+
+Funkcija `generateRandomWorkingTimes`
+
+Funkcija `generateRandomWorkingTimes` generira seznam naključnih delovnih časov za vsak dan v tednu.
+
+```kotlin
+fun generateRandomWorkingTimes(): List<WorkingTime>
+```
+
+Funkcija `generateRandomTime`
+
+Funkcija `generateRandomTime` generira naključen čas v formatu `HH:mm`.
+
+```kotlin
+fun generateRandomTime(): String
+```
+
+Funkcija `generateRandomSlovenianPhoneNumber`
+
+Funkcija `generateRandomSlovenianPhoneNumber` generira naključno slovensko telefonsko številko.
+
+```kotlin
+fun generateRandomSlovenianPhoneNumber(): String
+```
+
+Funkcija `generateRandomMenus`
+
+Funkcija `generateRandomMenus` generira seznam naključnih menijev za vsako restavracijo.
+
+```kotlin
+fun generateRandomMenus(count: Int): List<Menu>
+```
 
 ** HyperlinkUtil **
 
-... insert here ...
+`HyperlinkUtil.kt` je datoteka, ki vsebuje pomožno funkcijo za odpiranje hiperpovezav v privzetem brskalniku. Ta funkcija se uporablja za odpiranje povezav do spletnih strani, e-poštnih sporočil in drugih virov. Originalna koda in dokumentacija je [tukaj](https://gist.github.com/stevdza-san/ff9dbec0e072d8090e1e6d16e6b73c91), razlaga kako implementirati v svojo kodo pa [tukaj](https://www.youtube.com/watch?v=-fouArUd56I&ab_channel=Stevdza-San).
 
 ** ValidityUtil **
 
-... insert here ...
+ValidityUtil.kt je datoteka, ki vsebuje pomožne funkcije za preverjanje veljavnosti telefonskih številk in delovnih ur.
+
+Funkcija `isValidPhoneNumber`
+
+Funkcija `isValidPhoneNumber` preverja, ali je dana telefonska številka veljavna. Ta funkcija sprejme telefonsko številko kot niz in vrne `true`, če je telefonska številka veljavna, in `false`, če ni.
+
+```kotlin
+fun isValidPhoneNumber(phoneNumber: String): Boolean
+```
+
+Telefonska številka je veljavna, če ustreza določenemu regularnemu izrazu. Ta regularni izraz ustreza formatom telefonskih številk, ki se uporabljajo v Sloveniji.
+
+Funkcija `isValidWorkingHours`
+
+Funkcija `isValidWorkingHours` preverja, ali so dane delovne ure veljavne. Ta funkcija sprejme delovne ure kot niz in vrne `true`, če so delovne ure veljavne, in `false`, če niso.
+
+```kotlin
+fun isValidWorkingHours(workingHours: String): Boolean
+```
+
+Delovne ure so veljavne, če ustrezajo določenemu regularnemu izrazu. Ta regularni izraz ustreza formatu delovnih ur, ki se uporablja v Sloveniji.
