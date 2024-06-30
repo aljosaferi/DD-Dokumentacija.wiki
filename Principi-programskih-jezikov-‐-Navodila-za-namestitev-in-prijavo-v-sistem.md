@@ -13,3 +13,7 @@ Za razvojno okolje je potrebno uporabiti [Jetpack IDEA](https://www.jetbrains.co
 4. Preden zaženemo program moramo še zagnati zaledni del, da sploh lahko dostopamo do željenih podatkov. Navodila za zagon zalednega dela se nahajajo tukaj: [Spletno programiranje ‐ Navodila za namestitev in prijavo v sistem](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Spletno-programiranje-%E2%80%90-Navodila-za-namestitev-in-prijavo-v-sistem).
 
 5. Z vsem tem lahko sedaj zaženemo aplikacijo in dostopamo do podatkovne baze preko vmesnika.
+
+## Opozorilo
+
+Zagon vmesnika je pogojen z delovanjem zalednega dela sistema, kar pomeni, da je potrebna tudi povezava s podatkovno bazo. Ker smo za podatkovno bazo izbrali [MongoDB](https://www.mongodb.com/), je povezava dovoljena le tistim osebam, čigar IP naslovi so dodani pod seznam dovoljenih uporabnikov.
