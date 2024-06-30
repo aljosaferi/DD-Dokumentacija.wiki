@@ -1457,39 +1457,7 @@ list: function (req, res) {
 
 ## Kot uporabnik se želim prijaviti [[DD-52]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-52)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-V datoteki **userController** posodobimo funkcijo **create** tako, da preden uporabnika ustvarimo, preverimo ali uporabnik s takim uporabniškim imenom v bazi že obstaja.
-
-```js
-const existingUser = await UserModel.findOne({ username: req.body.username });
-                                     // ☝️ Poiščemo uporabnika z tem uporabniškim imenom
-if (existingUser) {                  // 👈 Če tak uporabnik obstaja, vrnemo napako
-    return res.status(400).json({
-        message: 'Uporabnik s takim uporabniškim imenom že obstaja',
-    });
-}
-//...                                // 👈 V nasprotnem primeru ustvarimo uporabnika
-```
-
-
----
-
-Shemi za uporabnika pa dodamo statično metodo **authenticate**, s katero preverimo, ali se vneseno geslo in geslo v bazi (ki je zašifrirano) ujemata.
+Posodobimo model uporabnika tako, da dodamo statično metodo **authenticate**, s katero preverimo, ali se vneseno geslo in geslo v bazi (ki je zašifrirano) ujemata.
 
 ```js
 userSchema.statics.authenticate = function(username, password, callback){
@@ -1514,6 +1482,118 @@ userSchema.statics.authenticate = function(username, password, callback){
 	});
 }
 ```
+
+V datoteko **userRoutes.js** dodamo novo pot:
+
+```js
+router.post('/login', userController.login);
+```
+
+Nazadnje pa v datoteko **userController.js** dodamo funkcijo **login**, ki omogoča uporabniku prijavo
+
+```js
+login: function(req, res, next){
+    UserModel.authenticate(req.body.username, req.body.password, function(err, user){ 
+                                               // ☝️ Preverimo ali se uporabniško ime in geslo ujemata
+        if(err || !user){                      // 👈 Če se ne, vrnemo kodo 401                                            
+            var err = new Error('Wrong username or password');
+            err.status = 401;
+            return next(err);
+        }
+
+        return res.status(200).json(user);     // 👈 Če je vse v redu vrnemo prijavlenega uporabnika
+    });
+},
+```
+
+---
+
+## Avtentikacija prijave (JWT) [[DD-53]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-53)
+
+### Ob prijavi naj se ustvari JWT žeton, ki se pošilja kot piškotek "token" [[DD-294]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-294)
+
+Najprej moramo v projekt dodati modul [**jsonwebtoken**](**https://www.npmjs.com/package/jsonwebtoken), ki omogoča avtentikacijo. To storimo z ukazom `npm install jsonwebtoken`
+
+```json
+"jsonwebtoken": "^9.0.2",
+```
+
+V datoteki **userController.js** posodobimo funkciji **login** tako, da ustvarimo JWT žeton (z življenjsko dobo 1 ura), ki se uporablja za avtentikacijo uporabnika.
+
+```js
+login: function(req, res, next){
+    UserModel.authenticate(req.body.username, req.body.password, function(err, user){
+        //...
+
+        const token = jwt.sign(user.toJSON(), process.env.JWT_SECRET, { expiresIn: '1h' })
+                                              // ☝️ V žeton shranimo podatke uporabnika 
+        res.cookie("token", token, {          // 👈 Žeton pošljemo kot piškotek - token
+            httpOnly: true,
+            maxAge: 3600000 // 1 hour in milliseconds
+            });
+            
+            return res.status(200).json(user);
+    });
+},
+
+Posodobimo tudi funkcijo **logout**
+
+logout: function(req, res, next){
+    res.clearCookie('token');  // 👈 odstranimo piškotek token
+    return res.status(200).json({ message: 'Logged out successfully' });
+}
+```
+
+### Dodaj middleware, ki preveri pristnost uporabnika preko JWT žetona [[DD-295]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-295)
+
+V direktoriju **backend** ustvarimo nov direktorij **middleware**, ki bo služil kot direktorij za vmesno programsko opremo spletne storitve. V njem ustvarimo datoteko **CookieJWTAuth.js**
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/84ab8727-e57a-4d0c-bc2c-25198a351058)
+
+Vanjo dodamo funkcijo **cookieJWTAuth**, ki jo tudi izvozimo.
+
+```js
+const jwt = require("jsonwebtoken");                              // 👈 Vključimo modul JWT
+
+function cookieJWTAuth(req, res, next){
+    const token = req.cookies.token;                              // 👈 Iz piškotkov zahteve pridobimo token
+    if(!token) {                                                  // 👈 Če token ne obstaja vrnemo kodo 404
+        return res.status(404).json({ "error": "No token provided" });
+    }
+
+    try {
+        const user = jwt.verify(token, process.env.JWT_SECRET);   // 👈 Preverimo ali gre za veljavni žeton
+        req.user = user;                                          // 👈 Če je vse v redu shranimo uporabnika v user
+        next();                                                   // 👈 In nadaljujemo
+    } catch (err) {                                               // 👈 Če pride do napake vrnemo kodo 403
+        res.clearCookie("token");
+        return res.status(403).json({ "error": "Invalid token" });
+    }
+}
+
+module.exports = cookieJWTAuth;                                   // 👈 Izvozimo funkcijo cookieJWTAuth
+```
+
+---
+
+## Več uporabnikov lahko ima enako uporabniško ime [[DD-221]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-221)
+
+V datoteki **userController** posodobimo funkcijo **create** tako, da preden uporabnika ustvarimo, preverimo ali uporabnik s takim uporabniškim imenom v bazi že obstaja.
+
+```js
+const existingUser = await UserModel.findOne({ username: req.body.username });
+                                     // ☝️ Poiščemo uporabnika z tem uporabniškim imenom
+if (existingUser) {                  // 👈 Če tak uporabnik obstaja, vrnemo napako
+    return res.status(400).json({
+        message: 'Uporabnik s takim uporabniškim imenom že obstaja',
+    });
+}
+//...                                // 👈 V nasprotnem primeru ustvarimo uporabnika
+```
+
+---
+
+# Spletni Vmesnik
 
 
 
