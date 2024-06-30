@@ -12,7 +12,7 @@ Za prenos rešitve na spletni strežnik smo potrebovali 2 docker datoteki. Prva 
 
 Docker datoteka je zgrajena iz dveh faz. Prva faza je namenjena gradnji slike.
 
-```
+```yml
 FROM node:alpine AS builder
 ENV NODE_ENV=development
 
@@ -46,7 +46,7 @@ V tem delu kode se zgodi sledeče:
 * `npm run build` izdela aplikacijo
 
 Drugi del aplikacije je namenjen kopiranju zgrajenih datotek na Nginx strežnik, kar omogoča učinkovitejše in manjše končne slike
-```
+```yml
 # Bundle static assets with nginx
 FROM nginx:1.21.0-alpine as production
 ENV NODE_ENV production
@@ -71,7 +71,7 @@ CMD ["nginx", "-g", "daemon off;"]
 * `CMD ["nginx", "-g", "daemon off;"]` zažene Nginx strežnik v ospredju 
 
 Datoteka za konfiguracijo nginx strežnika se imenuje `nginx.conf` in izgleda tako:
-```
+```yml
 server {
   listen 3000;
 
@@ -89,7 +89,7 @@ Dockerfile uporablja večstopenjsko gradnjo, kjer se v prvi fazi (builder) pripr
 
 ### Docker datoteka za zaledni del
 
-```
+```yml
 FROM node:16.6-alpine
 
 #Za delovni direktorij nastavimo /app/backend
@@ -117,13 +117,13 @@ Docker datoteka za zaledni del je preprostejša
 * `EXPOSE 3001` nastavi vrata zalednega dela na 3001
 * ukaz `CMD ["npm", "start"]` zažene zaledni del
 
-### Povzetek Docker datotke za zaledni del
+### Povzetek Docker datoteke za zaledni del
 
 Ta Dockerfile zagotavlja, da bo backend aplikacija pravilno konfigurirana in pripravljena za zagon z vsemi potrebnimi odvisnostmi.
 
 ### Datoteka docker-compose.prod.yml
 
-```
+```yml
 version: "3.8"
 
 services:
@@ -168,7 +168,7 @@ Ta konfiguracija omogoča Docker Compose, da ustvari in zažene oba kontejnerja 
 
 V naš repozitorij smo dodali github action, ki pošlje prijavo v [Dockerhub](https://hub.docker.com/), zgradi in vanj naloži Docker slike, ter na koncu še pošlje webhook na strežnik.
 
-```
+```yml
 name: Deploy
 
 on:
@@ -220,7 +220,7 @@ jobs:
           -d '{"secret": "${{ secrets.WEBHOOK_SECRET }}"}'
 ```
 Skripta je sestavljena iz 3 glavnih delov
-```
+```yml
 on:
   pull_request:
     types: [closed]
@@ -229,7 +229,7 @@ on:
 ```
 V tem delu specificiramo kdaj se naj izvede, v našem primeru je to ko izvedemo pull request na vejo Develop.
 
-```
+```yml
 - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
@@ -238,7 +238,7 @@ V tem delu specificiramo kdaj se naj izvede, v našem primeru je to ko izvedemo 
 ```
 * `name:` je ime za del workflowa, povem da uporablja `docker/login-action@v3`
 * `username` in `password` sta geslo in uporabniško ime uporabniščega računa na Docker hub, preko katerega nalagamo in prenašamo Docker slike na strežnik, vzpostavljena sta s pomočjo `github secrets`
-```
+```yml
  - name: Build and push backend-prod
         id: backend
         uses: docker/build-push-action@v5
@@ -255,7 +255,7 @@ V tem koraku se zgodi sledeče
 * `file: backend/Dockerfile` določa pot do Dockerfile, ki se bo uporabil za gradnjo slike. V tem primeru je to `backend/Dockerfile`,
 * `tags` določi značko, preko katere bomo sliko lahko prepoznali
 
-```
+```yml
       - name: Build and push frontend-prod
         id: frontend
         uses: docker/build-push-action@v5
@@ -266,7 +266,7 @@ V tem koraku se zgodi sledeče
           tags: aljosaferi/sistemska_administracija:frontend-prod
 ```
 * ta del je popolnoma enak kot del za backend, le da so drugačna imena
-```
+```yml
       - name: Trigger Webhook on Success
         if: steps.backend.outcome == 'success' && steps.frontend.outcome == 'success'
         run: |
@@ -281,7 +281,7 @@ V tem koraku se zgodi sledeče
 ## Webhook [DD-148](https://kompajler.atlassian.net/browse/DD-148)
 
 Na strežniku za webhook signal poslušamo s pomočjo python skripe.
-```
+```py
 from flask import Flask, request
 import os
 
