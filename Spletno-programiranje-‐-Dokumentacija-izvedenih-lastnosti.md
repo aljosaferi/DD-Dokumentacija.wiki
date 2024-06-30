@@ -1512,7 +1512,9 @@ login: function(req, res, next){
 
 ### Ob prijavi naj se ustvari JWT žeton, ki se pošilja kot piškotek "token" [[DD-294]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-294)
 
-Najprej moramo v projekt dodati modul [**jsonwebtoken**](**https://www.npmjs.com/package/jsonwebtoken), ki omogoča avtentikacijo. To storimo z ukazom `npm install jsonwebtoken`
+Najprej moramo v projekt dodati modul [**jsonwebtoken**](**https://www.npmjs.com/package/jsonwebtoken), ki omogoča avtentikacijo. To storimo z ukazom 
+
+`npm install jsonwebtoken`
 
 ```json
 "jsonwebtoken": "^9.0.2",
