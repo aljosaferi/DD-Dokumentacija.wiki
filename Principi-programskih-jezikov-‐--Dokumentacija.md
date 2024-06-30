@@ -49,7 +49,7 @@ Takoj znotraj njega najdemo datoteke NavBar.kt, ContentSwitcher.kt, ContentSwitc
 `NavBar.kt` je datoteka, ki vsebuje kodo za navigacijsko vrstico v aplikaciji. Navigacijska vrstica omogoča uporabniku, da preklaplja med različnimi deli aplikacije.
 Funkcija `NavBar` je kompozitna funkcija, ki ustvari navigacijsko vrstico. Ta funkcija sprejme več lambda funkcij kot argumente, ki se izvedejo, ko uporabnik klikne na določen del navigacijske vrstice.
 
-```
+```kotlin
 @Composable
 fun NavBar(
     onClickAddRestaurant: () -> Unit,
@@ -81,7 +81,7 @@ Ikone
 
 Funkcija `ContentSwitcher` je kompozitna funkcija, ki sprejema več stanj in trenutno izbrano vsebino ter na podlagi teh podatkov prikaže ustrezno vsebino.
 
-```
+```kotlin
 @Composable
 fun ContentSwitcher(
     clicked: MutableState<Boolean>,
@@ -115,7 +115,7 @@ Barve in oblike
 
 `ContentSwitch` je `enum class`, ki definira različne vsebine, ki jih aplikacija lahko prikaže. Ta razred vsebuje vsebino, ki je na voljo za preklapljanje v navigacijski vrstici.
 
-```
+```kotlin
 enum class ContentSwitch {
     AddRestaurants,
     Restaurants,
@@ -133,7 +133,7 @@ enum class ContentSwitch {
 
 Definicije barv
 
-```
+```kotlin
 val gradientColorLighter = Color.White
 val gradientColorDarker = Color.White
 val neutralColorLight = Color(0xFFedf4f5)
@@ -164,6 +164,29 @@ fun Users() {
 val isLoading = remember { mutableStateOf(false) }
 val users = remember { mutableStateListOf<User>() }
 val client = OkHttpClient()
+
+var request = Request.Builder()
+    .url("http://localhost:3001/users")
+    .build()
+
+client.newCall(request).execute().use { response ->
+    if (!response.isSuccessful) throw IOException("Unexpected code $response")
+
+    println("=================================USERS=================================")
+    val responseBody = response.body!!.string()
+
+    val listType = object : TypeToken<List<Map<String, Any>>>() {}.type
+    val list: List<Map<String, Any>> = Gson().fromJson(responseBody, listType)
+    val stringList = list.map { Gson().toJson(it) }
+
+    stringList.forEach {
+        DatabaseJsonToClass.JsonToUser(it)
+    }
+
+    for (user in UserList.users) {
+        println(user.username)
+    }
+}
 ```
 
 ** V Scraper.kt **
