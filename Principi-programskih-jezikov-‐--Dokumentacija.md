@@ -239,7 +239,7 @@ Barve in oblike
 
 `Restaurants` uporablja različne barve in oblike za prikazovanje svojih elementov. Te vključujejo transparentno ozadje za glavno polje in različne odtenke sive za različne elemente uporabniškega vmesnika.
 
-** Generate.kt **
+**Generate.kt**
 
 `Generate.kt` je datoteka, ki vsebuje kodo za generiranje naključne restavracije v aplikaciji. Ta komponenta omogoča generiranje naključne restavracije iz seznama restavracij, ki so trenutno shranjene v aplikaciji.
 
@@ -267,7 +267,7 @@ Generiranje naključne restavracije se izvede z uporabo funkcije `ShowRandomRest
 ShowRandomRestaurant(restaurant = randomRestaurant)
 ```
 
-** ErrorContent.kt **
+**ErrorContent.kt**
 
 `ErrorContent.kt` je datoteka, ki vsebuje kodo za prikazovanje napak v aplikaciji. Ta komponenta omogoča prikazovanje sporočil o napakah, ki se pojavijo med delovanjem aplikacije.
 
@@ -288,7 +288,7 @@ Napaka se prikaže z uporabo funkcije `ShowError`, ki sprejme sporočilo o napak
 ShowError(message = "An error occurred while loading data.")
 ```
 
-** AddRestaurant.kt **
+**AddRestaurant.kt**
 
 `AddRestaurant.kt` je datoteka, ki vsebuje kodo za dodajanje restavracij v aplikaciji. Ta komponenta omogoča dodajanje novih restavracij v seznam restavracij v aplikaciji.
 
@@ -313,7 +313,7 @@ Obvladovanje stanja
 
 Funkcija `AddRestaurant` uporablja več stanj za obvladovanje različnih aspektov prikaza. To vključuje `isLoading` za sledenje, ali se podatki trenutno nalagajo, in `restaurants` za shranjevanje trenutnega seznama restavracij.
 
-** About.kt **
+**About.kt**
 
 `About.kt` je datoteka, ki vsebuje kodo za prikazovanje informacij o aplikaciji. Ta komponenta omogoča prikazovanje informacij o aplikaciji, kot so avtorji, verzija in licenca.
 
@@ -336,7 +336,7 @@ ShowAbout()
 
 Znotraj elements se nahajajo elementi, ki se uporabljajo znotraj datotek v tabs paketu in kot ime pove so to elementi, kar pa ni razvidno iz imena je pa, da se jih večinoma večkrat uporabi ali pa se samo enkrat uporabi ampak iterira, seveda s par izjem, ki so samo enojen element. V paketu imamo datoteke AddRestaurantMenuItem.kt, MenuItem.kt, RestaurantItem.kt, ShowRestaurants.kt, ShowUsers.kt in User.kt.
 
-** AddRestaurantMenuItem.kt **
+**AddRestaurantMenuItem.kt**
 
 `AddRestaurantMenuItem.kt` je datoteka, ki vsebuje kodo za dodajanje novega elementa menija v restavracijo v aplikaciji. Ta komponenta omogoča uporabniku, da vnese podrobnosti o novem elementu menija in ga doda v meni restavracije.
 
@@ -389,7 +389,7 @@ Column(
 }
 ```
 
-** MenuItem.kt **
+**MenuItem.kt**
 
 `MenuItem.kt` je datoteka, ki vsebuje kodo za prikazovanje in urejanje elementa menija v restavraciji v aplikaciji. Ta komponenta omogoča uporabniku, da ureja podrobnosti o elementu menija in ga posodobi ali izbriše.
 
@@ -432,7 +432,7 @@ if (!editMenu.value) {
 }
 ```
 
-** RestaurantItem.kt **
+**RestaurantItem.kt**
 
 `RestaurantItem.kt` je datoteka, ki vsebuje kodo za prikazovanje in urejanje restavracije v aplikaciji. Ta komponenta omogoča uporabniku, da ureja podrobnosti o restavraciji in jo posodobi ali izbriše.
 
@@ -468,7 +468,7 @@ if (!editRestaurant.value) {
     // ... koda za urejanje polj ...
 }
 
-** ShowRestaurants.kt **
+**ShowRestaurants.kt**
 
 `ShowRestaurants.kt` je datoteka, ki vsebuje kodo za prikazovanje restavracij v aplikaciji. Ta komponenta omogoča uporabniku, da pregleda seznam restavracij.
 
@@ -526,7 +526,7 @@ LazyColumn(
 
 Vsaka restavracija se prikaže kot `RestaurantItem`, ki omogoča urejanje in brisanje restavracije. Ko se restavracija uredi ali izbriše, se seznam restavracij osveži.
 
-** ShowUsers.kt **
+**ShowUsers.kt**
 
 `ShowUsers.kt` je datoteka, ki vsebuje kodo za prikazovanje uporabnikov v aplikaciji. Ta komponenta omogoča uporabniku, da pregleda seznam uporabnikov.
 
@@ -574,7 +574,7 @@ LazyColumn(
 
 Vsak uporabnik se prikaže kot `User`, ki omogoča brisanje uporabnika. Ko se uporabnik izbriše, se seznam uporabnikov osveži.
 
-** User.kt **
+**User.kt**
 
 `User.kt` je datoteka, ki vsebuje kodo za prikazovanje in urejanje uporabnika v aplikaciji. Ta komponenta omogoča uporabniku, da ureja podrobnosti o uporabniku in ga izbriše.
 
@@ -640,7 +640,7 @@ Row(
 
 Imamo še zadnji paket, ki se nahaja izven elements paketa. Util paket je sestavljen iz "utility" oz. uporabnostnih datotek. To so objekti, ki vsebujejo ... insert here .... Znotraj nje najdemo datoteke CalculateUtil, DatabaseJsonToClass, GenerateUtil, HyperlinkUtil, PushToDatabase.kt (edina datoteka, ki ni objekt), RemoveFromDatabase in ValidityUtil. Kot iz imen že razberemo so datoteke tudi uporabljene za scraper, zato ta koda tukaj ne bo razložena.
 
-** CalculateUtil **
+**CalculateUtil**
 
 `CalculateUtil.kt` je datoteka, ki vsebuje pomožno funkcijo za izračun višine. Ta funkcija se uporablja za dinamično prilagajanje višine elementov v uporabniškem vmesniku glede na število elementov, ki jih je treba prikazati.
 
@@ -656,7 +656,7 @@ fun calculateHeight(size: Int, multiplyBy: Int): Int {
 
 Argument `size` predstavlja število elementov, ki jih je treba prikazati, argument `multiplyBy` pa predstavlja višino posameznega elementa. Produkt teh dveh argumentov je skupna višina vseh elementov.
 
-** GenerateUtil **
+**GenerateUtil**
 
 `GenerateUtil.kt` je datoteka, ki vsebuje pomožne funkcije za generiranje naključnih restavracij, delovnih časov, telefonskih številk in menijev.
 
@@ -700,11 +700,11 @@ Funkcija `generateRandomMenus` generira seznam naključnih menijev za vsako rest
 fun generateRandomMenus(count: Int): List<Menu>
 ```
 
-** HyperlinkUtil **
+**HyperlinkUtil**
 
 `HyperlinkUtil.kt` je datoteka, ki vsebuje pomožno funkcijo za odpiranje hiperpovezav v privzetem brskalniku. Ta funkcija se uporablja za odpiranje povezav do spletnih strani, e-poštnih sporočil in drugih virov. Originalna koda in dokumentacija je [tukaj](https://gist.github.com/stevdza-san/ff9dbec0e072d8090e1e6d16e6b73c91), razlaga kako implementirati v svojo kodo pa [tukaj](https://www.youtube.com/watch?v=-fouArUd56I&ab_channel=Stevdza-San).
 
-** ValidityUtil **
+**ValidityUtil**
 
 ValidityUtil.kt je datoteka, ki vsebuje pomožne funkcije za preverjanje veljavnosti telefonskih številk in delovnih ur.
 
