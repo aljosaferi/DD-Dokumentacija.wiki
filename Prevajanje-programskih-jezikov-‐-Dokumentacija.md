@@ -102,7 +102,8 @@ Highlight ::= highlight lbracket variable rbracket
 Preden začnemo z implementacijo jezika preverimo, da je jezik **LL(1)** oziroma, da se lahko na podlagi naslednjega žetona (token-a) vedno enolično odločimo za produkcijo.
 
 ![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/e2a10242-66d4-4a95-9728-d36a356f4b46)
-![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/67b1bbcd-a06c-44ec-92ca-56e448c2ff86)
+
+![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/68d7bd57-95dd-433f-a66b-4c75f13249e7)
 
 ---
 
@@ -157,14 +158,19 @@ city jan {
 
 # Načrtovanje jezika
 
-## Kot uporabnik želim napisati program, ki bo izrisal ceste, točke, stavbe in poti
- [[DD-188]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-22)
+## Kot uporabnik želim napisati program, ki bo izrisal ceste, točke, stavbe in poti [[DD-188]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-22)
 
-Prevajalnik napišemo v programskem jeziku **Kotlin**.
+Prevajalnik napišemo v programskem jeziku **Kotlin**, zanj pa potrebujemo naslednje:
+* Leksikalni analizator
+* Sintaktični analizator
+* Izgradnja abstraktnega sintaktičnega drevesa
+* Ovrednotenje drevesa in izris objektov mesta
 
-Prvi korak pri razvijanju prevajalnika je **Leksikalni analizator**. Naloga Leksikalnega analizatorja je branje vhodnih znakov in da besede razdeli na **leksikalne enote** - **žetone** (token-e).
+### Ustvariti leksikalni analizator [[DD-190]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-190)
 
-Začnemo tako, da navedemo vse možne veljavne žetone in jih opišemo s pomočjo regularnih izrazov.
+Prvi korak pri razvijanju prevajalnika je **Leksikalni analizator**. Naloga leksikalnega analizatorja je branje vhodnih znakov in razdelitev besed na **leksikalne enote** - **žetone** (token-e).
+
+Začnemo tako, da navedemo vse možne veljavne žetone, ki jih opišemo s pomočjo enum razreda **Symbol**
 
 ```kotlin
 enum class Symbol {
@@ -188,7 +194,7 @@ enum class Symbol {
 }
 ```
 
-Nato implementiramo **končni avtomat** kot objekt. Končni avtomat ima 126 stanj. Definiramo tudi vsa končna stanja avtomata.
+Nato implementiramo **končni avtomat** kot objekt. V končnem avtomatu definiramo stanja in končna stanja.
 
 ```kotlin
 object ForForeachFFFAutomaton: DFA {
@@ -214,9 +220,11 @@ object ForForeachFFFAutomaton: DFA {
 
 Avtomatu dodamo metodo **setTransition**, s katero bomo definirali vse možne prehode stanj. Metoda prejme **začetno stanje**, **znak** oziroma **kodo znaka na vhodu** in **stanje, v katero preidemo**.
 
+```kotlin
 private fun setTransition(from: Int, code: Int, to: Int) {
    transitions[from][code + 1] = to
 }
+```
 
 Znotraj bloka **init** ročno definiramo **vse dovoljene prehode** glede na **BNF**.
 
@@ -265,4 +273,59 @@ Nato dodamo podatkovni razred **Token**, ki predstavlja prebran simbol in njegov
 ```kotlin
 data class Token(val symbol: Symbol, val lexeme: String, val startRow: Int, val startColumn: Int)
 ```
+
+S pomočjo zgoraj ustvarjenih objektov in razredov implementiramo **analizator** oziroma **skener**. Skener prejme končni avtomat in tok znakov na vhodu. Glede na prehode stanj, ki so definirani v končnem avtomatu, analizator vhodni niz razdeli na žetone.
+
+```kotlin
+class Scanner(private val automaton: DFA, private val stream: InputStream) {
+    private var last: Int? = null
+    private var row = 1
+    private var column = 1
+
+    private fun updatePosition(code: Int) {
+        if (code == NEWLINE) {
+            row += 1
+            column = 1
+        } else {
+            column += 1
+        }
+    }
+
+    fun getToken(): Token {
+        val startRow = row
+        val startColumn = column
+        val buffer = mutableListOf<Char>()
+
+        var code = last ?: stream.read()
+        var state = automaton.startState
+        while (true) {
+            val nextState = automaton.next(state, code)
+            if (nextState == ERROR_STATE) break // Longest match
+
+            state = nextState
+            updatePosition(code)
+            buffer.add(code.toChar())
+            code = stream.read()
+        }
+        last = code // The code following the current lexeme is the first code of the next lexeme
+
+        if (automaton.finalStates.contains(state)) {
+            val symbol = automaton.symbol(state)
+            return if (symbol == Symbol.SKIP) {
+                getToken()
+            } else {
+                val lexeme = String(buffer.toCharArray())
+                Token(symbol, lexeme, startRow, startColumn)
+            }
+        } else {
+            throw Error("Invalid pattern at ${row}:${column}")
+        }
+    }
+}
+```
+
+### Ustvariti sintaktični analizator [[DD-191]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-191)
+
+**Sintaktični analizator** je programska komponenta, ki sprejme **žetone**, ki jih ustvari **leksikalni analizator**, in jih uporabi za preverjanje skladnosti z gramatiko programskega jezika. Naloga sintaktičnega analizatorja je zagotoviti, da vhodni program ustreza pravilom jezika.
+
 
