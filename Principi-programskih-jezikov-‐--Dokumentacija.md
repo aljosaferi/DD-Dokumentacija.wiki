@@ -1070,3 +1070,234 @@ fun isValidWorkingHours(workingHours: String): Boolean
 ```
 
 Delovne ure so veljavne, če ustrezajo določenemu regularnemu izrazu. Ta regularni izraz ustreza formatu delovnih ur, ki se uporablja v Sloveniji.
+
+# OKHttp
+
+Povezavo s podatkovno bazo smo delali preko knjižncie OKHttp. Lokalno lahko zaženem zaledni del naloge, več o tem piše v dokumentaciji pri Spletnem Programiranju. Za delanje z bazo imamo sledeče razrede:
+* DatabaseJsonToClass
+* PushToDatabase
+* RemoveFromDatabase
+
+## PushToDatabase [DD-239](https://kompajler.atlassian.net/browse/DD-239) [DD-240](https://kompajler.atlassian.net/browse/DD-240) [DD-249](https://kompajler.atlassian.net/browse/DD-249) [DD-241](https://kompajler.atlassian.net/browse/DD-241)
+
+Je sestavljen iz dveh delov. V prvem delu, ki je spodaj, imamo zapisane vse razrede i jih najdemo v bazi, za tem imamo funkcijo Auth ki nas prijavi v bazo.
+
+```kt
+data class RestaurantDb(
+    val name: String,
+    val address: String,
+    val mealPrice: String,
+    val mealSurcharge: String,
+    val workingHours: List<WorkingHour>,
+    val ownerId: String,
+    val location: Location,
+    val tags: List<String>
+)
+
+data class WorkingHour(
+    val day: String,
+    val open: String,
+    val close: String
+)
+
+data class LoginResponse(
+    val token: String
+)
+
+data class Location(
+    val type: String,
+    val coordinates: List<String>
+)
+
+data class MenuDb(
+    val dish: String,
+    val sideDishes: List<String>,
+    val restaurantId: String,
+    val tag: String,
+)
+
+data class Tag(
+    val tagId: String
+)
+
+data class UpdateUserDB(
+    val id: String
+)
+object Auth {
+    var cookie: String = ""
+
+    fun login(username: String, password: String) { // login funkcija pošlje request z geslom in imenom, da dobimo povezavo z bazo
+        val loginRequestBody = FormBody.Builder()
+            .add("username", username)
+            .add("password", password)
+            .build()
+
+        val loginRequest = Request.Builder() // pošljemo zahtevo za prijavo 
+            .url("http://127.0.0.1:3001/users/login")
+            .post(loginRequestBody)
+            .header("Content-Type", "application/x-www-form-urlencoded")
+            .header("Accept", "application/json")
+            .build()
+
+        val client = OkHttpClient()
+        client.newCall(loginRequest).execute().use { response -> // ko pošljemo zahtevo, si v cookie shranimo odgovor, ta cookie bomo vedno pišiljali v zahtevi, ker je tako implementiran zaledni del in to moramo
+            if (!response.isSuccessful) throw IOException("Unexpected code $response")
+
+            val responseBody = response.body!!.string()
+            println("Login response body: $responseBody")
+            val loginResponse = Gson().fromJson(responseBody, LoginResponse::class.java)
+            //token = loginResponse.token
+            cookie = response.headers["Set-Cookie"].toString()
+        }
+    }
+}
+```
+
+Vsi objekti delujejo po istem principu kot funkcija spodaj
+```kt
+object PushToDatabase {
+    fun approveUser(user: User) {
+        if (user.pendingApproval == "false") {
+            println("User is already approved.")
+            return
+        }
+        Auth.login("Sluzek", "1234")
+
+        val userDb = UpdateUserDB(
+            id = user.id
+        )
+
+        val JSON = "application/json".toMediaType()
+        val gson = GsonBuilder().create()
+        val json = gson.toJson(userDb)
+
+        val body = json.toRequestBody(JSON)
+
+        val request = Request.Builder()
+            .url("http://localhost:3001/users/approveRestaurantOwner/${user.id}")
+            .put(body)
+            .addHeader("Cookie", Auth.cookie)
+            .build()
+
+        val client = OkHttpClient()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw Exception("Unexpected code $response")
+            val responseBody = response.body!!.string()
+            println("Response body: " + responseBody)
+
+            user.pendingApproval = "false"
+        }
+    }
+```
+Najprej pošljemo zahtevo za loginm nazaj dobimo cookie, ki ga bomo morali poslati zraven zahteve v glavi
+```kt
+        val request = Request.Builder()
+            .url("http://localhost:3001/users/approveRestaurantOwner/${user.id}")
+            .put(body)
+            .addHeader("Cookie", Auth.cookie)
+            .build()
+```
+
+## DatabaseJsonToClass [DD-238](https://kompajler.atlassian.net/browse/DD-238) [DD-254](https://kompajler.atlassian.net/browse/DD-254)
+
+Tukaj pretvorimo json niz, ki ga dobimo kot odgovor na zahtevo v bazo, v razred za vmesnik.
+
+```kt
+object DatabaseJsonToClass {
+    fun JsonToRestaurantClass(JsonString: String) {
+        val jsonObject = JsonParser.parseString(JsonString).asJsonObject
+        val fieldNames = jsonObject.keySet()
+
+        var restaurant = Restaurant()
+
+        fieldNames.forEach { fieldName ->
+            val fieldValue = jsonObject.get(fieldName)
+
+            if (fieldName == "name") {
+                restaurant.name = fieldValue.asString
+            }
+            if (fieldName == "owner") {
+                restaurant.ownerId = fieldValue.asString
+            }
+            if (fieldName == "mealPrice") {
+                restaurant.fullPrice = fieldValue.asString
+            }
+            if (fieldName == "mealSurcharge") {
+                restaurant.payPrice = fieldValue.asString
+            }
+            if (fieldName == "location") {
+                val locationObject = fieldValue.asJsonObject
+                val coordinatesArray = locationObject.get("coordinates").asJsonArray
+                val longitude = coordinatesArray.get(0).asDouble
+                val latitude = coordinatesArray.get(1).asDouble
+                restaurant.longitude = longitude.toString()
+                restaurant.latitude = latitude.toString()
+            }
+            if (fieldName == "address") {
+                restaurant.address = fieldValue.asString
+            }
+            if (fieldName == "workingHours" && fieldValue.isJsonArray) {
+                val workingHoursArray = fieldValue.asJsonArray
+                workingHoursArray.forEach { workingHourElement ->
+                    val workingHourObject = workingHourElement.asJsonObject
+                    val day = workingHourObject.get("day").asString
+                    val open = workingHourObject.get("open").asString
+                    val close = workingHourObject.get("close").asString
+
+                    if (open == "Zaprto" || close == "Zaprto") {
+                        restaurant.workingTimes.add("$day : Zaprto")
+                    }
+                    else {
+                        restaurant.workingTimes.add("$day : $open - $close")
+                    }
+                }
+            }
+            if (fieldName == "_id") {
+                restaurant.id = fieldValue.asString
+            }
+        }
+        restaurant.isInDatabase = true
+        restaurant.scrapped = false
+        restaurant.edited = false
+
+        val existingRestaurant = RestaurantList.restaurants.find { it.id == restaurant.id }
+
+        if (existingRestaurant == null) {
+            RestaurantList.add(restaurant)
+        } 
+    }
+...
+```
+Zgoraj je primer za pretvorbo restavracije, vsi ostali sledijo istemu zgledu
+
+## RemoveFromDatabase [DD-266](https://kompajler.atlassian.net/browse/DD-266) [DD-242](https://kompajler.atlassian.net/browse/DD-242)
+
+Brisanje iz baze je ptobono, le da namesto POST pošljemo DELETE zahtevo, še vedno moramo zraven pošiljati piškotek
+
+```kt
+object RemoveFromDatabase {
+    fun removeUser(user: User) {
+        Auth.login("username", "password") 
+
+        val client = OkHttpClient()
+
+        val request = Request.Builder()
+            .url("http://localhost:3001/users/${user.id}")
+            .delete() // razlika je tukaj
+            .addHeader("Cookie", Auth.cookie)
+            .build()
+
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw Exception("Unexpected code $response")
+
+            println("Response body: " + response.body!!.string())
+        }
+        if (UserList.users.contains(user)) {
+            UserList.users.remove(user) // odstranimo ga tudi iz seznama uporabnikov, zato da je prikaz v vmesniku pravilen
+        }
+    }
+...
+```
+
+
+
