@@ -1,6 +1,6 @@
 # REST API storitev
 
-Spletna storitev teče na naslovu http://13.95.23.193:3001. Ta storitev omogoča dostop do različnih funkcionalnosti preko API klicev. Spodaj je seznam **dostopnih končnih točk** (endpoints), ki jih lahko uporabite za interakcijo s storitvijo. Za vsako končno točko je navedena metoda, zahtevani parametri in vrsta odziva, ki ga lahko pričakujete.
+Spletna storitev teče na naslovu http://13.95.23.193:3001. Ta storitev omogoča dostop do različnih funkcionalnosti preko **API klicev**. Spodaj je seznam **dostopnih končnih točk** (endpoints), ki jih lahko uporabite za interakcijo s storitvijo. Za vsako končno točko je navedena metoda, pot, ali je potrebna prijava in kratek opis.
 
 ## Uporabniki
 
@@ -28,4 +28,14 @@ Spletna storitev teče na naslovu http://13.95.23.193:3001. Ta storitev omogoča
 | PUT           | /restaurants`/approveRestaurantOwner/:id`    |        ✅         |        ✅        | Potrdi uporabnika (lastnika restavracije), ki čaka na potrditev. To lahko storijo le prijavljeni uporabniki, ki so tipa **'admin'**     |
 | PUT           | /restaurants`/:id`                           |        ✅         |        ✅         | Spremeni dano restavracijo s podatki podanimi v telesu zahteve. Vsak lastnik restavracije lahko spreminja svoje restavracije, administratorji pa lahko spreminjajo vse restavracije       |
 | DELETE        | /restaurants`/:id`                           |        ✅         |        ✅         | Izbriše dano restavracijo. Vsak uporabnik lahko izbriše svojo restavracijo, administratorji pa lahko izbrišejo vse restavracije     |
+
+## Meniji
+
+| **Metoda**    | **Pot**                                | **Potrebna prijava?** | **Moram biti lastnik restavracije / admin?** | **Opis**                  |
+| :-----------: | :------------------------------------- | :---------------: | :---------------: | :-------------------------------- |
+| GET           | /menus`/`                              |        ❌         |        ❌        | Vrne polje vseh menijev   |
+| GET           | /menus`/:id`                           |        ❌         |        ❌        | Vrne specifični meni   |
+| POST          | /menus`/`                              |        ✅         |         ✅        | Ustvari meni za restavracijo   |
+| PUT           | /menus`/:id`                           |        ✅         |        ✅         | Spremeni dan meni s podatki podanimi v telesu zahteve. Vsak lastnik restavracije lahko spreminja menije svojih restavracij, administratorji pa lahko spreminjajo vse menije       |
+| DELETE        | /menus`/:id`                           |        ✅         |        ✅         | Izbriše dan meni. Vsak uporabnik lahko izbriše menije svojih restavracij, administratorji pa lahko izbrišejo vse menije     |
 
