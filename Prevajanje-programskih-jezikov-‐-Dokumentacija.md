@@ -328,4 +328,143 @@ class Scanner(private val automaton: DFA, private val stream: InputStream) {
 
 **Sintaktični analizator** je programska komponenta, ki sprejme **žetone**, ki jih ustvari **leksikalni analizator**, in jih uporabi za preverjanje skladnosti z gramatiko programskega jezika. Naloga sintaktičnega analizatorja je zagotoviti, da vhodni program ustreza pravilom jezika.
 
+Definiramo izjemo, ki se sproži, če pride med sintaktično analizo do napake. Poimenujemo jo **ParseException** (deduje iz razreda **Exception**). Izjema izpiše žeton, pri katerem je prišlo do napake, in lokacijo v programu (vrstica in stolpec).
+
+```kotlin
+class ParseException(symbol: Symbol, lexeme: String, row: Int, column: Int) : Exception("PARSE ERROR (${name(symbol)}, $lexeme) at $row:$column")
+```
+
+Napišemo razred **Parser**, ki predstavlja **sintaktični analizator**. parser kot parameter prejme leksikalni analizator, ki mu zagotavlja žetone. parser ima instančno spremenljivko **last**, ki predstavlja zadnji prebrani žeton. Prav tako definiramo metodo **panic**, ki jo bomo klicali ob napaki.
+
+```kotlin
+class Parser(private val scanner: Scanner) {
+    private var last: Token? = null
+
+    private fun panic(): Nothing =
+        last?.let { throw ParseException(it.symbol, it.lexeme, it.startRow, it.startColumn) } ?: error("cannot happen")
+
+    //...
+}
+```
+
+Nato glede na BNF gramatike implementiramo metode, kjer preverjamo pravilnost žetonov. Če je na vhodu pravilen žeton, ga preberemo in nadaljujemo z naslednjo metodo oziroma **produkcijo**.
+
+```kotlin
+fun MAIN(): MAIN_PROGRAM_PRIME_PRIME {
+        last = scanner.getToken()
+        val result = MAIN_PROGRAM()
+        return when (last?.symbol) {
+            Symbol.EOF -> result
+            else -> panic()
+        }
+    }
+```
+
+Ko se odločamo med večimi produkcijami, uporabimo izraz **when**, kjer glede na zadnji žeton izberemo naslednjo produkcijo.
+
+```groovy
+Declaration’ ::= Type variable equals Expression
+Declaration’ ::= List variable equals ListContent
+
+Type ::= type_number
+Type ::= type_string
+Type ::= type_coordinate
+
+List ::= type_list lthen Type mthan
+```
+
+```kotlin
+fun DECLARATION_PRIME(): MAIN_PROGRAM_PRIME_PRIME {
+    return when (last?.symbol) {
+        Symbol.TYPE_COORDINATE -> {
+            parseTerminal(Symbol.TYPE_COORDINATE)
+            val variable = Variable(parseTerminal(Symbol.VARIABLE))
+            parseTerminal(Symbol.EQUALS)
+            val coord = COORD()
+            Declaration(variable, coord)
+        }
+        Symbol.TYPE_STRING -> {
+            parseTerminal(Symbol.TYPE_STRING)
+            val variable = Variable(parseTerminal(Symbol.VARIABLE))
+            parseTerminal(Symbol.EQUALS)
+            val string = STRING()
+            Declaration(variable, string)
+        }
+        Symbol.TYPE_NUMBER -> {
+            parseTerminal(Symbol.TYPE_NUMBER)
+            val variable = Variable(parseTerminal(Symbol.VARIABLE))
+            parseTerminal(Symbol.EQUALS)
+            val expr = parseAdditive()
+            Declaration(variable, expr)
+        }
+        Symbol.TYPE_LIST -> {
+            val listType = LIST() //tip list
+            parseTerminal(Symbol.EQUALS)
+            val listContent = LISTCONTENT()
+            Declaration(listType, listContent)
+        }
+        else -> panic()
+    }
+}
+```
+
+Enako storimo za vse produkcije.
+
+### Med razpoznavanjem zgraditi abstraktno sintaktično drevo [[DD-192]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-192)
+
+Da lahko zgradimo **abstraktno sintaktično drevo**, moramo najprej za produkcije definirati razrede. Vendar pa nam tega ni treba storiti za vmesne produkcije, kjer ni terminalov. Razrede si zgolj pripravimo s praznimi metodami, saj jih bomo implementirali v sklopu naslednjega opravila.
+
+Spodaj je primer razreda za produkcijo City, ki zajema celoten program. Razred je implementiran tako, da se konstrukti v mestu shranijo rekurzivno. Za lažje testiranje pravilnosti programa pa si definiramo metodo **toString()**, ki zgolj izpiše program.
+
+```
+class City(private val variable: Variable, private val cityInside: MAIN_PROGRAM_PRIME_PRIME): MAIN_PROGRAM_PRIME_PRIME {
+    override fun toString(): String {
+        return "$cityInside"
+    }
+
+    override fun toGeoJSON(indent: Int): String {
+        //TODO
+    }
+}
+```
+
+Podobno storimo za ostale produkcije.
+
+Nato posodobimo **sintaktični analizator** tako, da sproti gradi **abstraktno sintaktično drevo**
+
+```kotlin
+fun CITY(): MAIN_PROGRAM_PRIME_PRIME {
+    return when (last?.symbol) {
+        Symbol.CITY -> {
+            parseTerminal(Symbol.CITY)
+            val variable = Variable(parseTerminal(Symbol.VARIABLE))
+            parseTerminal(Symbol.BLOCK_START)
+            val cityInside = CITY_PRIME()
+            parseTerminal(Symbol.BLOCK_END)
+            City(variable, cityInside)
+        }
+        else -> panic()
+    }
+}
+```
+
+### Implementiraj transformacijo abstraktnega sintaktičnega drevesa v geoJSON format [[DD-193]](https://kompajler.atlassian.net/jira/software/projects/DD/boards/1/timeline?selectedIssue=DD-193)
+
+Definiramo metode toGeoJSON() za vse razrede, ki gradijo **abstraktno sintaktično drevo** v skladu s formatom geoJSON. tabularji sicer niso obvezni ampak jih uporabimo za večjo berljivost. 
+
+```kotlin
+override fun toGeoJSON(indent: Int): String {
+    var string = "\t".repeat(indent) + "[\n"
+
+        string += "\t".repeat(indent + 1) + "${left.eval(emptyMap())},\n" +
+                  "\t".repeat(indent + 1) + "${right.eval(emptyMap())}\n"
+
+    string +=    "\t".repeat(indent) + "]"
+
+    return string
+}
+```
+ 
+
+
 
