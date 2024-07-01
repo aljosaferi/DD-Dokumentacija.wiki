@@ -73,6 +73,221 @@ Povezavo do restavracije dobimo iz h2 elementa na spletni strani, to se zgodi tu
 
 V kodi lahko zasledimo več ponavljanj vrstic s tako obliko `val restaurantName = it.attributes["data-lokal"]`. V tem delu kode shranimo določene podatke o restavraciji, ki se nahajajo kar v html elementih spletne strani. To so `ime, polna cena, cena za dijake, longituda, latituda in naslov`. Ti podatki se potem shranijo v seznam, kamor dodamo novo restavracijo `RestaurantList.add(Restaurant(name = restaurantName!!, fullPrice = restaurantFullPrice!!, payPrice = restaurantPayPrice!!, longitude = restaurantLongitude!!, latitude = restaurantLatitude!!, address = restaurantAddress!!))`
 
+Sledi funkcija za strganje vseh ostalih informacij, kot so meniji, delovne ure in telefonske številke, za lažji prikaz bomo kodo opisali s komentarji.
+
+```kt
+for (pair in restaurantLinks) {   // za vsak par v restavraciji pogledamo url restavracije
+            try {
+                skrape(HttpFetcher) {
+                    request {
+                        url = pair.second      // url uproabimo tukaj, ko scrapamo spletno stran posamezne restavracije
+                        timeout = 10000
+                    }
+
+                    response {
+                        htmlDocument {
+                            div {
+                                withClass = "col-md-12.margin-top-20"
+                                findFirst {
+                                    div {
+                                        withClass = "col-md-12.text-bold"
+                                        findFirst {
+                                            val content = text
+                                            getWorkingTimesFromString(content).forEach { workingTime ->      // pomožna funkcija, ki bo navedena spodaj, iz stringa poberemo delovne čase, ter jih shrani v spodnih 3 vrsticah
+
+                                                RestaurantList.restaurants.forEach { restaurant ->
+                                                    if (restaurant.name == pair.first) {
+                                                        restaurant.workingTimes.add(workingTime)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            div {   // tukaj je primer iskanja razredov in elementov html strani
+                                withId = "menu-list"
+                                findFirst {
+                                    div {
+                                        withClass = "shadow-wrapper"
+                                        findAll {
+                                            div {
+                                                withClass = "col-md-3.pull-right"
+                                                findAll {
+                                                    img {
+                                                        withClass = "pull-right"
+                                                        findAll {
+                                                            val foodCategorys = attribute("title") //tukaj poberemo kategorije za menije, ter jih shranimo
+                                                            val foodCategorysSplit = foodCategorys.split(",")
+                                                            foodCategorysSplit.forEach { category ->
+                                                                val trimmedCategory = category.trim()
+                                                                menuCategory.add(trimmedCategory)
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            div {  
+                                                withClass = "col.col-md-8.margin-left-10"
+                                                findAll {
+                                                    h5 {
+                                                        findAll {
+                                                            val menus = eachText
+                                                            menus.forEach { menu ->
+                                                                menusList.add(menu)
+                                                            }
+                                                        }
+                                                    }
+
+                                                    ul {  
+                                                        withClass = "list-unstyled"
+                                                        findAll {
+                                                            li {
+                                                                findAll {
+                                                                    val extras = eachText
+                                                                    isWholeNumber((extras.size.toDouble() / 3)) //tukaj smo ugotovili, da je število prilog vedno 3, zato to tudi preverjamo
+                                                                    extras.forEach { extra ->  //spodaj shranimo extras pod vsak obrok na voljo
+                                                                        if (num == 3) {
+                                                                            if (listCounter == 3) {
+                                                                                if (fullDishInfoString.isNotEmpty()) {
+                                                                                    fullDishInfo.add(fullDishInfoString)
+                                                                                }
+                                                                                fullDishInfoString = ""
+                                                                                listCounter = 0
+                                                                            }
+                                                                            if (menusList.size != menuCategory.size) {
+                                                                                fullDishInfoString += "\n" + menusList[index] + ";CATEGORY UNAVAILABLE;"
+                                                                                index++
+                                                                                num = 0
+                                                                            }
+                                                                            else {
+                                                                                fullDishInfoString += "\n" + menusList[index] + ";" + menuCategory[index] + ";"
+                                                                                index++
+                                                                                num = 0
+                                                                            }
+                                                                        }
+                                                                        num++
+
+                                                                        //println(extra)
+                                                                        fullDishInfoString += "%%%" + extra
+                                                                        listCounter++
+                                                                    }
+                                                                    if (fullDishInfoString.isNotEmpty()) {
+                                                                        fullDishInfo.add(fullDishInfoString)
+                                                                        fullDishInfoString = ""
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+
+
+                                                    RestaurantList.restaurants.forEach { restaurant ->
+                                                        if (restaurant.name == pair.first) {  // tukaj gledamo skozi seznam da najdemo restavracijo, ki jo trenutno strgamo, ko jo najdemo dodamo meni
+                                                            restaurant.menuListString = fullDishInfo.toMutableList()
+                                                            fullDishInfo.clear()
+                                                            index = 0
+                                                            menusList.clear()
+                                                            menuCategory.clear()
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            div {
+                                withClass = "col-md-6"
+                                findFirst {
+                                    small {
+                                        findFirst { // tukaj ven vzamemo telefonsko številko
+                                            var phoneNumber = text
+                                            phoneNumber = getPhoneNumberFromString(phoneNumber)
+                                            //println("Phone number: $phoneNumber")
+                                            RestaurantList.restaurants.forEach { restaurant ->
+                                                if (restaurant.name == pair.first) {
+                                                    restaurant.phoneNumber = phoneNumber
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (e: it.skrape.selects.ElementNotFoundException) { // del za lovljenje napak
+                //println("MENU UNAVAILABLE")
+                RestaurantList.restaurants.forEach { restaurant ->
+                    if (restaurant.name == pair.first) {
+                        //restaurant.menuList.add(Menu("MENU UNAVAILABLE"))
+                        restaurant.menuListString.add("MENU UNAVAILABLE")
+                    }
+                }
+            } catch (e: Exception) {
+                println("ERROR: ${e.message}")
+            }
+```
+
+Na koncu še preverimo ali je meni validen, v kolikor ni veljaven dodamo namesto menija `MENU UNAVAILABLE`
+```
+RestaurantList.restaurants.forEach() { restaurant ->
+            restaurant.menuListString.forEach { menuString ->
+                if (menuString == "MENU UNAVAILABLE") {
+                    restaurant.menuList.add(Menu("MENU UNAVAILABLE"))
+                } else {
+                    restaurant.menuList.add(Menu().menuStringToMenu(menuString))
+                }
+            }
+        }
+```
+
+Poleg glavne `scrape` funkcije imamo tudi pomožne.
+* pomožna funkcija za telefonske številke
+```
+private fun getPhoneNumberFromString(input: String): String {
+        val matchResult = Regex("""\((.*?)\)""").find(input)
+        val phoneNumber = matchResult?.groups?.get(1)?.value
+        return if (phoneNumber.isNullOrEmpty()) "NO PHONE NUMBER" else phoneNumber
+    }
+```
+* pomožna funkcija za čas
+```
+private fun getTimeFromString(input: String): String {
+        val regex = """[0-9]+:[0-9]+ - [0-9]+:[0-9]+""".toRegex()
+        return regex.find(input)?.value.toString()
+    }
+```
+* zadnja pomožna funkcija pomaga s shranjevanjem menijev 
+```
+        val regex = """([a-zA-ZčšžČŠŽ]+ : [0-9]+:[0-9]+ - [0-9]+:[0-9]+|[a-zA-ZčšžČŠŽ]+ : [a-zA-Z]+)""".toRegex()
+        val matches = regex.findAll(input)
+        val workingTimes = mutableListOf<String>()
+
+        val firstMatch = matches.first()
+        val firstWord = firstMatch.value.split(" ")[0]
+        val workingHours = getTimeFromString(firstMatch.value)
+        if (firstWord == "tednom") {
+            workingTimes.add("Ponedeljek : $workingHours")
+            workingTimes.add("Torek : $workingHours")
+            workingTimes.add("Sreda : $workingHours")
+            workingTimes.add("Četrtek : $workingHours")
+            workingTimes.add("Petek : $workingHours")
+
+            workingTimes.add(matches.elementAt(1).value)
+            workingTimes.add(matches.elementAt(2).value)
+        }
+        else {
+            matches.forEach { matchResult ->
+                workingTimes.add(matchResult.value)
+            }
+        }
+        return workingTimes
+    }
+```
 
 # Vmesnik za podatkovno bazo
 
