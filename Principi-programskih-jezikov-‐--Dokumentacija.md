@@ -1,3 +1,79 @@
+# Scraper podatkov
+
+Scraper podatkov deluje na spletni strani [Študentkse prehrane](https://www.studentska-prehrana.si/). V samem projektu lahko scraper najdemo v paketu z iemnom `scraper`. V samem paketu vidimo več datotek, med njimi so:
+* `Scraper`, ki vsebuje razred scraper z vsemi funkcijami za strganje,
+* `Restaurant, Menu, User in Tag`, ki so razredi v katere shranimo podatke,
+* `UserList ter RestaurantList`, ki sta singleton Razreda, v katerih hranimo seznam vseh restavracij in razredov ter
+* `ScraperMainTest.kt`, ki je bil namenjen testiranju delovanja samega scraperja
+
+## Scraper [DD-65](https://kompajler.atlassian.net/browse/DD-65), [DD-66](https://kompajler.atlassian.net/browse/DD-66), [DD-67](https://kompajler.atlassian.net/browse/DD-67), [DD-68](https://kompajler.atlassian.net/browse/DD-68)
+
+V samo funkcijo za strganje podatkov so vključene vse zgoraj navedene naloge v jiri.
+```kt
+   skrape(HttpFetcher) {      
+   request {
+        url = "https://www.studentska-prehrana.si/sl/restaurant"
+}
+```
+To je začetek programa, uporabljali bomo knjižnico Scrape.it, najprej podamo url spletne strani, ki jo bomo strgali.
+Sledi naslednji del kode:
+```kt
+             response {
+                htmlDocument {
+                    div {
+                        withClass = "row.restaurant-row"
+
+                        findAll {
+                            forEach {
+                                val city = it.attributes["data-city"]
+                                if (city == "MARIBOR") {
+                                    val restaurantName = it.attributes["data-lokal"]             
+                                    val restaurantFullPrice = it.attributes["data-cena"]         
+                                    val restaurantPayPrice = it.attributes["data-doplacilo"]
+                                    val restaurantLongitude = it.attributes["data-lon"]
+                                    val restaurantLatitude = it.attributes["data-lat"]
+                                    val restaurantAddress = it.attributes["data-naslov"]
+                                    val restaurantLink = it.h2 {
+                                        withClass = "no-margin.color-blue"
+                                        findFirst {
+                                            a {
+                                                findFirst {
+                                                    attribute("href")
+                                                }
+                                            }
+                                        }
+                                    }
+                                    val redirectLink = "https://www.studentska-prehrana.si" + restaurantLink
+                                    //println("Restaurant Link: " + redirectLink)
+                                    restaurantLinks.add(Pair(restaurantName, redirectLink))
+                                    RestaurantList.add(Restaurant(name = restaurantName!!, fullPrice = restaurantFullPrice!!, payPrice = restaurantPayPrice!!, longitude = restaurantLongitude!!, latitude = restaurantLatitude!!, address = restaurantAddress!!))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+```
+Ta funkcija je namenjena pridobivanju povezav in imen restavracij. Prvotno namreč shranimo vse restavracije v seznam `restaurantsLinks`, ki je sestavljen iz para imena restavracije in povezave do njenega spletnega mesta, kjer se potem nahajajo tudi meniji. Prav tako v `RestaurantsList` shranimo restavracijo, ki smo jo trenutno gledali. 
+
+Povezavo do restavracije dobimo iz h2 elementa na spletni strani, to se zgodi tukaj:
+```kt
+                                    val restaurantLink = it.h2 {
+                                        withClass = "no-margin.color-blue"
+                                        findFirst {
+                                            a {
+                                                findFirst {
+                                                    attribute("href")
+                                                }
+                                            }
+                                        }
+                                    }
+                                    val redirectLink = "https://www.studentska-prehrana.si" + restaurantLink
+```
+
+V kodi lahko zasledimo več ponavljanj vrstic s tako obliko `val restaurantName = it.attributes["data-lokal"]`. V tem delu kode shranimo določene podatke o restavraciji, ki se nahajajo kar v html elementih spletne strani. To so `ime, polna cena, cena za dijake, longituda, latituda in naslov`. Ti podatki se potem shranijo v seznam, kamor dodamo novo restavracijo `RestaurantList.add(Restaurant(name = restaurantName!!, fullPrice = restaurantFullPrice!!, payPrice = restaurantPayPrice!!, longitude = restaurantLongitude!!, latitude = restaurantLatitude!!, address = restaurantAddress!!))`
+
+
 # Vmesnik za podatkovno bazo
 
 ## Organizacija datotek
