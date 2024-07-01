@@ -233,7 +233,7 @@ for (pair in restaurantLinks) {   // za vsak par v restavraciji pogledamo url re
 ```
 
 Na koncu še preverimo ali je meni validen, v kolikor ni veljaven dodamo namesto menija `MENU UNAVAILABLE`
-```
+```kt
 RestaurantList.restaurants.forEach() { restaurant ->
             restaurant.menuListString.forEach { menuString ->
                 if (menuString == "MENU UNAVAILABLE") {
@@ -247,7 +247,7 @@ RestaurantList.restaurants.forEach() { restaurant ->
 
 Poleg glavne `scrape` funkcije imamo tudi pomožne.
 * pomožna funkcija za telefonske številke
-```
+```kt
 private fun getPhoneNumberFromString(input: String): String {
         val matchResult = Regex("""\((.*?)\)""").find(input)
         val phoneNumber = matchResult?.groups?.get(1)?.value
@@ -255,15 +255,15 @@ private fun getPhoneNumberFromString(input: String): String {
     }
 ```
 * pomožna funkcija za čas
-```
+```kt
 private fun getTimeFromString(input: String): String {
         val regex = """[0-9]+:[0-9]+ - [0-9]+:[0-9]+""".toRegex()
         return regex.find(input)?.value.toString()
     }
 ```
 * zadnja pomožna funkcija pomaga s shranjevanjem menijev 
-```
-        val regex = """([a-zA-ZčšžČŠŽ]+ : [0-9]+:[0-9]+ - [0-9]+:[0-9]+|[a-zA-ZčšžČŠŽ]+ : [a-zA-Z]+)""".toRegex()
+```kt
+        val regex = """([a-zA-ZčšžČŠŽ]+ : [0-9]+:[0-9]+ - [0-9]+:[0-9]+|[a-zA-ZčšžČŠŽ]+ : [a-zA-Z]+)""".toRegex() // z regex izrazom poberemo 
         val matches = regex.findAll(input)
         val workingTimes = mutableListOf<String>()
 
@@ -287,6 +287,74 @@ private fun getTimeFromString(input: String): String {
         }
         return workingTimes
     }
+```
+
+## Menu, Restaurant, User in Tag
+
+```kt
+class Menu(
+    var dish: String = "", // ime hrane
+    var extras: MutableList<String> = mutableListOf(), //eni majo no category
+    var category: String = "", // kaj dobiš zrave
+    var id: String = "",
+    var isInDatabase: Boolean = false,
+    var restaurantId: String = "",
+    var edited: Boolean = false,
+)
+```
+* tako izgleda menu, ima ime jedi, dodatke, kategorijo, id za bazo, id restavracije kateri pripada in bool vrednosti
+```kt
+class Restaurant(
+    var name : String = "",
+    var fullPrice: String = "",
+    var payPrice: String = "",
+    var longitude: String = "",
+    var latitude: String = "",
+    var address: String = "",
+    var menuListString: MutableList<String> = mutableListOf(), //tu samo shrani menije kot string, tega ne uporablaj nikjer ker je useless
+    var menuList: MutableList<Menu> = mutableListOf(), //tu ko jih razcepi na Menu jih da v seznam
+    var phoneNumber : String = "",
+    var workingTimes: MutableList<String> = mutableListOf(), // vsi so čisto isto zapisani, eni majo sobota/nedelja: zaprto
+    var scrapped: Boolean = true,
+    var id : String = "",
+    var isInDatabase : Boolean = false,
+    var edited : Boolean = false,
+    var ownerId : String = "",
+    var deleted: Boolean = false,
+) 
+```
+* restavracija ima ime, ceno, doplačilo, longitudo, latitudo, naslov, menuListString iz katerega pridobimo menuList, telefonsko številko in ostalo
+```kt
+class User(
+    var id: String = "",
+    var username: String = "",
+    var firstName: String = "",
+    var lastName: String = "",
+    var email: String = "",
+    var userType: String = "",
+    var pendingApproval: String = ""
+)
+```
+* User ima id, ime, priimek, uporabniško ime, email, tip in bool vrednost še čaka na potrditev
+* za konec imamo še 2 razreda za seznam
+    - UserList
+```kt
+object UserList {
+    val users = mutableListOf<User>()
+
+    fun addUser(user: User) {
+        users.add(user)
+    }
+}
+```
+   - RestaurantList
+```kt
+object RestaurantList {
+    val restaurants = mutableListOf<Restaurant>()
+
+    fun add(restaurant: Restaurant) =
+        restaurants.add(restaurant)
+}
 ```
 
 # Vmesnik za podatkovno bazo
