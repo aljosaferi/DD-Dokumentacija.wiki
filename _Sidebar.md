@@ -26,6 +26,8 @@
 
 * [Navodila za namestitev](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Prevajanje-programskih-jezikov-%E2%80%90-Navodila-za-namestitev)
 
+* [Sintaksa jezika](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Prevajanje-programskih-jezikov-%E2%80%90-Sintaksa)
+
 * [Dokumentacija](https://github.com/aljosaferi/DD-Dokumentacija/wiki/Prevajanje-programskih-jezikov-%E2%80%90-Dokumentacija)
 
 ## **Sistemska administracija**
