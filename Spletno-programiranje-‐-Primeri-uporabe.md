@@ -8,9 +8,9 @@
 
 1.	V navigacijski vrstici pritisnemo Zemljevid, kjer se nam odpre pogled z zemljevidom. Po zemljevidu se premikamo z miško 
 
-## Kot uporabnik, si želim podrobneje videti kaj restavracija ponuja.
+## Kot uporabnik, si želim podrobneje videti, kaj restavracija ponuja.
 
-Načina, kako do tega dostopamo sta 2. Prvi, je preko seznama restavracij.
+Načina, kako do tega dostopamo, sta 2. Prvi, je preko seznama restavracij.
 
 1.	Kliknemo na Restavracije na vrhu spletne strani. 
 
@@ -24,13 +24,13 @@ Drugi način je preko zemljevida
 
 3.	Tam lahko vidimo gumb več, s klikom nanj pridemo do restavracije same
 
-## Kot uporabnik, si želim sortirate restavracije po različnih kategorijah.
+## Kot uporabnik, si želim, sortirane restavracije po različnih kategorijah.
 
 Restavracije lahko sortiramo tako v navadnem pogledu, kot v pogledu na zemljevidu.
 
 1.	Premaknemo se na pogled z restavracijami
 
-2.	Na desni strani lahko vidimo seznam pok aterem lahko sortiramo s klikom na gumb
+2.	Na desni strani lahko vidimo seznam, po katerem lahko sortiramo s klikom na gumb
 
 3.	Restavracije lahko tudi iščemo, če na vrhu vpišemo ime v iskalno vrstico
 
@@ -46,8 +46,16 @@ Na zemljevidu je podobno
 
     -	Na pogledu za zemljevid pritisnemo na ikono za marker, ter jo postavimo nekje na zemljevid
 
-    -	Na levi strani vklopimo pogled za soritranje, s klikom na puščico
+    -	Na levi strani vklopimo pogled za sortiranje, s klikom na puščico
 
-    -	Vnesemoradij, okoli katerega bomo iskali in kliknemo poišči 
+    -	Vnesemo radij, okoli katerega bomo iskali in kliknemo 'poišči'
 
-## še nekaj
+## Kot uporabnik želim oceniti restavracijo 
+
+Da restavracijo ocenimo, se pomaknemo na njeno stran.
+
+1.	Kliknemo na Restavracije na vrhu spletne strani. 
+
+2.	Izberemo restavracijo, ki jo želimo oceniti, tako da kliknemo nanjo.
+
+3.	V predelu 'Ocene' s klikom na zvezdice izberemo oceno.
