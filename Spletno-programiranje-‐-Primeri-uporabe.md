@@ -67,3 +67,7 @@ Da restavracijo ocenimo, se pomaknemo na njeno stran.
 2.	Izberemo restavracijo, ki jo želimo oceniti, tako da kliknemo nanjo.
 
 3.	V predelu 'Ocene' s klikom na zvezdice izberemo oceno.
+
+https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/49cc7a63-fc41-4553-933d-2d46ec5cca38
+
+
