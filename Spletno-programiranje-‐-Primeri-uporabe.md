@@ -4,7 +4,7 @@
 
 1.	V navigacijski vrstici pritisnemo Restavracije, kjer se nam prikaže seznam vseh restavracij
 
-Uploading PrimerUporabe1.mp4…
+https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/59c36c0f-0d6b-4602-9eb4-17a2718bada0
 
 ## Kot uporabnik, si želim videti restavracije prikazane na zemljevidu.
 
