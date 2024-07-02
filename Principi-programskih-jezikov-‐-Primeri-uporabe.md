@@ -11,9 +11,11 @@ Ko zaženemo vmesnik se znajdemu na zaslonu, ki nam prikazuje vse trenutne resta
 ![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/161765353/a7afc4c5-d19b-447a-b52d-e4848813ceff)
 
 3. Ob vsaki restavraciji vidimo kljukico. Če je kljukica siva lahko s pritiskom nanjo restavracijo dodamo v bazo 
+
 ![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/161765353/3dfde039-5b30-489d-aaab-5612065a770e)
 
 4. Ko se kljukica obarva, je restavracija dodana
+
 ![image](https://github.com/aljosaferi/DD-Dokumentacija/assets/161765353/f5bcc5f0-1edd-4c77-b9cb-8df3d419642a)
 
 ## Kot administrator si želim izbrisati restavracijo.
