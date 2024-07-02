@@ -73,7 +73,6 @@ Izdelovanje rešitve se je razdelilo med 4 predmete:
 
 * Uporabniški vmesnik (UI) mora biti intuitiven in enostaven za uporabo, z jasno navigacijo. 
 * Vse funkcije morajo biti dostopne z največ štirimi kliki. 
-* Oblikovanje mora biti prilagojeno mobilnim napravam in odzivno, da zagotavlja optimalno uporabniško izkušnjo na vseh napravah.
 
 ### Strojni vmesnik
 
@@ -101,7 +100,7 @@ Izdelovanje rešitve se je razdelilo med 4 predmete:
 ### Zmogljivost
 
 * Sistem mora biti sposoben hkratno obdelovati večje število uporabnikov brez opaznega zmanjšanja zmogljivosti. 
-* Strežnik mora podpirati obremenitev do 10.000 uporabnikov na uro.
+* 1gb RAM
 
 ### Varnost
 
