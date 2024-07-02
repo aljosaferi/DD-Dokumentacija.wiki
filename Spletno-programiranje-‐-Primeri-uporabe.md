@@ -10,6 +10,8 @@ https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/59c36c0f-0d6b-46
 
 1.	V navigacijski vrstici pritisnemo Zemljevid, kjer se nam odpre pogled z zemljevidom. Po zemljevidu se premikamo z miško 
 
+https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/75e5bb19-5f96-4a9c-a17a-d62384b58ca8
+
 ## Kot uporabnik, si želim podrobneje videti, kaj restavracija ponuja.
 
 Načina, kako do tega dostopamo, sta 2. Prvi, je preko seznama restavracij.
