@@ -28,6 +28,8 @@ Drugi način je preko zemljevida
 
 3.	Tam lahko vidimo gumb več, s klikom nanj pridemo do restavracije same
 
+https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/996de496-5f57-4d5b-8565-df3a7d742ff5
+
 ## Kot uporabnik, si želim, sortirane restavracije po različnih kategorijah.
 
 Restavracije lahko sortiramo tako v navadnem pogledu, kot v pogledu na zemljevidu.
