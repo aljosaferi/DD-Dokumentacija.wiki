@@ -56,6 +56,8 @@ Na zemljevidu je podobno
 
     -	Vnesemo radij, okoli katerega bomo iskali in kliknemo 'poišči'
 
+https://github.com/aljosaferi/DD-Dokumentacija/assets/148013468/d9bf18fe-9d0b-496e-b811-3ff49a00099a
+
 ## Kot uporabnik želim oceniti restavracijo 
 
 Da restavracijo ocenimo, se pomaknemo na njeno stran.
