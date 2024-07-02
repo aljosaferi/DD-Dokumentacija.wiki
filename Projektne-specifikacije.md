@@ -24,5 +24,71 @@ Izdelovanje rešitve se je razdelilo med 4 predmete:
 
 * Sistemske administracije, pri katerih smo našo spletno aplikacijo naložili na strežnik, ki je dostopen vsem uporabnikom
 
+## Predpostavke in odvisnosti
+
+### Predpostavke
+
+* Uporabniki imajo dostop do interneta
+* Uporabiki bodo uporabljali naprave kot so računalniki in mobilni telefoni
+* Spletna stran je razvita z uporabo [React](https://react.dev/)
+* Podatki bodo uporabnikom prikazani preko povezave z bazo
+
+### Odvisnosti
+
+* Količina in kvaliteta pdoatkov je odvisna od podatkov v bazi, ti pa so odvisni od kakovosti spletne strani Študentske prehrane
+
 ## Funkcionalne zahteve projekta
 
+### Pregled restavracij
+
+* Uporabniki imajo na voljo seznam vseh restavracij
+
+### Filtriranje restavracij
+
+* Uporabniki lahko filtrirajo restavracije glede na ceno in oceno
+* Uporabniki lahko filtrirajo restavracije glede na značke menijev (vegetarijansko, meso, solata...)
+
+### Pregled restavracij na zemljevidu
+
+* Uporabniki lahko na interaktivnem zemljevidu vidijo restavracije
+* Uporabniki lahko ob kliku na restavracijo vidijo osnovne informacije in povezavo do menijev
+* Uporabniki lahko iščejo restavracije v svoji bližini
+
+### Iskanje restavracij
+
+* Iskanje restavracij s pomočjo iskalne vrstice
+* Iskanje v bližini na zemljevidu, z določitvijo polmera in trenutne lokacije
+
+### Pregled menijev, delovnih časov in ocen restavracij
+
+* Uporabnik lahko vidi vse menije restavracije
+* Uporabnik lahko vidi priloge k jedi
+
+### Ocenjevanje restavracij
+
+* Uporabnik lahko oceni restavracijo z zvezdicami od 1-5
+* Povprečna ocena je vidna uporabniku
+
+## Zhateve za zunanje vmesnike
+
+### Uporabniški vmesnik
+
+### Strojni vmesnik
+
+### Programski vmesnik
+
+### Komunikacija
+
+## Sistemske zahteve
+
+### Prijava in registracija uporabnikov
+
+## Ne-funkcionalne zahteve
+
+### Zmogljivost
+
+### Varnost
+
+### Uporabnost
+
+### Skalabilnost
