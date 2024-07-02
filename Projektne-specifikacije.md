@@ -69,7 +69,7 @@ Izdelovanje rešitve se je razdelilo med 4 predmete:
 * Uporabnik lahko oceni restavracijo z zvezdicami od 1-5
 * Povprečna ocena je vidna uporabniku
 
-## Zhateve za zunanje vmesnike
+## Zahteve za zunanje vmesnike
 
 ### Uporabniški vmesnik
 
