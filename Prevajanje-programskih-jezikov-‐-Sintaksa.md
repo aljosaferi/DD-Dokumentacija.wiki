@@ -144,6 +144,7 @@ Ukaz z katerim rišemo črto, ki je upognjena imenujemo bend. Ukaz je sestavljen
 `bend[ (X , Y), (X , Y), 45)]`
 
 Preslikava v GeoJSON:  
+```sh
 {
    "geometry": {
       "coordinates": [
@@ -167,3 +168,4 @@ Preslikava v GeoJSON:
       "type": "LineString"
    },
 }
+```
