@@ -2,8 +2,6 @@
 
 V okviru projekta **Izgradnja platforme veriženja blokov in njena uporaba pri razvoju digitalnih dvojčkov** smo se odločili za razvoj digitalnega dvojčka trenutne [Študentske prehrane](https://www.studentska-prehrana.si/). Uporabnikom želimo omogočiti hiter in preprost dostop do vseh ponudnikov študentskih obrokov. Spletna stran omogoča hitro iskanje restavracij in filtriranje restavracij, ki ponujajo študentske obroke. Spletna storitev ima na voljo tudi interaktivni zemljevid, ki skupaj z raznimi filtri in opcijo za iskanje restavracij v bližini uporabnikom ponuja širok nabor opcij, kam se lahko zatečejo. Trenutno podpiramo zgolj območje mesta Maribor, vendar lahko to območje hitro razširimo na celotno Slovenijo. 
 
-nekaj nekaj lastniki restavracij !!!
-
 V ciljno skupino naše aplikacije, sodijo 3 tipi uporabnikov:
 
 * študentje, ki bodo predstavljali glavni delež naših naročnikov. Glavna potreba teh uporabnikov bo hitro in učinkovito iskanje poljubnih restavracij, ki ponujajo študentsko prehrano,
