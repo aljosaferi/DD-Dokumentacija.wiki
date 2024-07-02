@@ -14,26 +14,26 @@ V ciljno skupino naše aplikacije, sodijo 3 tipi uporabnikov:
 
 Izdelovanje rešitve se je razdelilo med 4 predmete:
 
-* Spletno programiranje, v okviru katerega smo izdelali spletno aplikacijo, ki je namenjena glavnemu delu uporabnikov in pokrije vse njihove potrebe. Poleg študentov, spletna storitev poskrbi tudi za lastnike restavracij, ki lahko zaprosijo za naziv lastnika, kar jim omogoča objavljanje in urejanje restavracije
+* Spletno programiranje, v okviru katerega smo izdelali spletno aplikacijo, ki je namenjena glavnemu delu uporabnikov in pokrije vse njihove potrebe. Poleg študentov spletna storitev poskrbi tudi za lastnike restavracij, ki lahko zaprosijo za naziv lastnika, kar jim omogoča objavljanje in urejanje restavracije
 
 * Principi programskih jezikov, ki pokrije vse potrebe administratorja. V okviru predmeta smo razvili vmesnik, ki omogoča strganje podatkov, urejanje baze skozi operacije brisanja, dodajanja in potrjevanja lastnikov restavracij
 
-* Prevajanje programskih jezikov, predmet v okviru katerega asmo razvili svoj domensko specifičen jezik, ki omogoča pisanje programov za prikazovanje podatkov na zemljevidu in
+* Prevajanje programskih jezikov, predmet v okviru katerega smo razvili svoj domensko specifičen jezik, ki omogoča pisanje programov za prikazovanje podatkov na zemljevidu in
 
-* Sistemske administracije, pri katerih smo našo spletno aplikacijo naložili na strežnik, ki je dostopen vsem uporabnikom
+* Sistemske administracije, pri katerih smo svojo spletno aplikacijo naložili na strežnik, ki je dostopen vsem uporabnikom
 
 ## Predpostavke in odvisnosti
 
 ### Predpostavke
 
 * Uporabniki imajo dostop do interneta
-* Uporabiki bodo uporabljali naprave kot so računalniki in mobilni telefoni
+* Uporabniki bodo uporabljali naprave, kot so računalniki in mobilni telefoni
 * Spletna stran je razvita z uporabo [React](https://react.dev/)
 * Podatki bodo uporabnikom prikazani preko povezave z bazo
 
 ### Odvisnosti
 
-* Količina in kvaliteta pdoatkov je odvisna od podatkov v bazi, ti pa so odvisni od kakovosti spletne strani Študentske prehrane
+* Količina in kvaliteta podatkov je odvisna od podatkov v bazi, ti pa so odvisni od kakovosti spletne strani Študentske prehrane
 
 ## Funkcionalne zahteve projekta
 
