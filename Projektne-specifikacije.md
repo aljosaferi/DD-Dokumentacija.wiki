@@ -77,42 +77,38 @@ Izdelovanje rešitve se je razdelilo med 4 predmete:
 ### Strojni vmesnik
 
 * Strojni vmesnik mora podpirati standardne sodobne naprave, kot so osebni računalniki, tablice in pametni telefoni. 
-* Strežnik mora imeti zadostno procesorsko moč in pomnilnik za obdelavo podatkov ter podporo za varno shranjevanje uporabniških podatkov.
+* Strežnik mora imeti zadostno procesorsko moč in pomnilnik za obdelavo podatkov.
 
 ### Programski vmesnik
 
-* Programski vmesnik (API) mora omogočati integracijo z zunanjimi sistemi, kot so plačilni sistemi in baze podatkov. 
 * API mora biti dobro dokumentiran in zagotavljati varno avtentikacijo in avtoriteto za dostop do podatkov.
-
-### Komunikacija
-
-* Sistem mora podpirati več komunikacijskih kanalov, kot so elektronska pošta, SMS sporočila in potisna obvestila, za učinkovito obveščanje uporabnikov o pomembnih dogodkih in posodobitvah.
+* Aplikacija bo povezana z bazo podatkov.
 
 ## Sistemske zahteve
 
 ### Prijava in registracija uporabnikov
 
-* Uporabniki morajo imeti možnost enostavne registracije in prijave preko e-pošte ali socialnih omrežij. 
-* Sistem mora podpirati tudi funkcionalnosti za obnovitev gesla in preverjanje e-poštnih naslovov.
+* Uporabniki morajo imeti možnost enostavne registracije in prijave preko uporabniškega imena in gesla.
 
 ## Ne-funkcionalne zahteve
 
 ### Zmogljivost
 
 * Sistem mora biti sposoben hkratno obdelovati večje število uporabnikov brez opaznega zmanjšanja zmogljivosti. 
+* Sistem more podatke servirati hitro, pod 2 sekundi.
 * 1gb RAM
 
 ### Varnost
 
-* Sistem mora zagotavljati visoko raven varnosti, vključno s šifriranjem podatkov, zaščito pred napadi DDoS in rednim varnostnim pregledom. 
+* Občutljivi podatki uporabnikov kot je geslo morajo biti v bazi šifrirani.
 * Uporabniški podatki morajo biti varno shranjeni in dostop do njih mora biti omejen samo na pooblaščene osebe.
 
 ### Uporabnost
 
-* Uporabniški vmesnik mora biti zasnovan z upoštevanjem načel uporabniške izkušnje (UX), da se zagotovi enostavna in intuitivna uporaba. 
+* Uporabniški vmesnik mora biti zasnovan tako, da je njegova uporaba čim lažja.
 * Vse funkcije morajo biti jasno označene in enostavno dostopne.
 
 ### Skalabilnost
 
-* Sistem mora biti zasnovan tako, da omogoča enostavno nadgradnjo in širitev, brez potrebe po večjih posegih v osnovno infrastrukturo. 
-* Skalabilnost mora omogočati dodajanje novih funkcionalnosti in povečanje kapacitet ob rasti števila uporabnikov.
+* Sistem mora biti zasnovan tako, da omogoča enostavno nadgradnjo in širitev. 
+* Povečanje števila restavracij in razširitev na vse restavracije v Sloveniji.
